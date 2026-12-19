@@ -25,6 +25,14 @@ body{
 .start-card{text-align:center;padding:25px 16px}
 .start-card h2{margin:0 0 10px;font-size:20px}
 .start-card p{color:#b9c9d9;font-size:13px;line-height:2;margin:0 0 18px}
+.student-input{
+ display:block;width:100%;max-width:330px;height:48px;
+ margin:0 auto 15px;padding:10px 13px;border-radius:12px;
+ border:2px solid #475569;background:#f8fafc;color:#0f172a;
+ font-family:Tahoma;font-size:15px;text-align:center;outline:none
+}
+.student-input:focus{border-color:#38bdf8}
+.name-error{font-size:12px;color:#fca5a5;min-height:20px;margin-bottom:8px}
 button{
  border:0;border-radius:13px;padding:12px 18px;font-family:inherit;
  font-size:14px;font-weight:bold;cursor:pointer;transition:.2s
@@ -165,6 +173,7 @@ button:active{transform:scale(.97)}
 .result{text-align:center;padding:20px}
 .result h2{color:#86efac}
 .result-number{font-size:30px;color:#fde68a;direction:ltr;margin:15px}
+.save-status{font-size:12px;line-height:2;color:#cbd5e1;margin-top:12px}
 @media(max-width:480px){
  body{padding:12px 8px 25px}
  .header h1{font-size:23px}
@@ -187,6 +196,15 @@ button:active{transform:scale(.97)}
 <section class="card start-card" id="startCard">
  <h2>بخش ضرب</h2>
  <p>ضرب چندرقمی را مرحله‌به‌مرحله حل کن و روش محاسبه را یاد بگیر.</p>
+ <input
+  class="student-input"
+  id="studentName"
+  type="text"
+  maxlength="60"
+  autocomplete="name"
+  placeholder="نام دانش‌آموز را وارد کن"
+ >
+ <div class="name-error" id="nameError"></div>
  <button class="primary" onclick="newExercise()">شروع تمرین ضرب</button>
 </section>
 
@@ -208,7 +226,7 @@ button:active{transform:scale(.97)}
 </section>
 
 <section class="card board-card" id="boardCard" style="display:none">
- <h3 class="board-title"> ضرب</h3>
+ <h3 class="board-title">ضرب</h3>
  <p class="instruction" id="instruction"></p>
  <div class="board-scroll"><div class="board" id="board"></div></div>
  <div class="legend">
@@ -225,6 +243,7 @@ button:active{transform:scale(.97)}
  <div>حاصل نهایی ضرب:</div>
  <div class="result-number" id="resultNumber"></div>
  <p id="resultMessage"></p>
+ <div class="save-status" id="saveStatus"></div>
  <div class="controls">
   <button class="secondary" onclick="restartExercise()">↻ شروع مجدد</button>
   <button class="primary" onclick="newExercise()">✚ ضرب جدید</button>
@@ -243,6 +262,9 @@ button:active{transform:scale(.97)}
 </div>
 
 <script>
+const GOOGLE_SCRIPT_URL =
+ "https://script.google.com/macros/s/AKfycbyeM1-qKLyaPmIWbIpD4QvpnJ1XJE1byqdFngLbOiLqcTfokdp1PIqYJcdBLTY-xuc8Iw/exec";
+
 let A="",B="",width=0;
 let partialRows=[],finalDigits=[];
 let phase="idle",row=0,col=0,carry=0;
@@ -252,6 +274,9 @@ let waitingForZeros=false;
 let mistakes=0,stepsDone=0,totalSteps=1;
 let currentQuestionType="";
 let answerTimer=null,exerciseToken=0;
+let studentName="";
+let exerciseStartTime=0;
+let saveAttempted=false;
 
 const $=id=>document.getElementById(id);
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -264,6 +289,16 @@ function randomNumber(){
 }
 
 function newExercise(){
+ const name=$("studentName").value.trim();
+
+ if(!name){
+  $("nameError").textContent="ابتدا نام دانش‌آموز را وارد کن.";
+  $("studentName").focus();
+  return;
+ }
+
+ studentName=name;
+ $("nameError").textContent="";
  A=randomNumber();
  B=randomNumber();
  beginExercise();
@@ -289,6 +324,8 @@ function beginExercise(){
  totalSteps=A.length*B.length+width;
  started=true;questionOpen=false;busy=false;
  waitingForZeros=false;
+ exerciseStartTime=Date.now();
+ saveAttempt=false;
 
  $("startCard").style.display="none";
  $("resultCard").style.display="none";
@@ -441,10 +478,8 @@ function showCurrentStep(){
 function animateShiftZeros(){
  const token=exerciseToken;
 
- // در این فاصله خانه فعال نمایش داده نمی‌شود
  waitingForZeros=true;
 
- // صفرها فقط در زمان شروع سطر جدید ساخته می‌شوند
  for(let c=0;c<row;c++)partialRows[row][c]=0;
 
  renderBoard();
@@ -465,7 +500,6 @@ function animateShiftZeros(){
   }
  }
 
- // مدت انیمیشن آخرین صفر + نیم ثانیه مکث
  const pauseTime=800+Math.max(0,row-1)*150+500;
 
  setTimeout(()=>{
@@ -631,6 +665,40 @@ function writeSumDigit(){
  },850);
 }
 
+// ارسال نتیجه تمرین به Google Sheets
+function saveExerciseResult(){
+ if(saveAttempt)return;
+ saveAttempt=true;
+
+ const duration=Math.max(
+  0,
+  Math.round((Date.now()-exerciseStartTime)/1000)
+ );
+
+ const data={
+  name:studentName,
+  lesson:"ضرب",
+  total:totalSteps,
+  correct:stepsDone,
+  errors:mistakes,
+  duration:duration
+ };
+
+ $("saveStatus").textContent="درخواست ثبت نتیجه ارسال شد؛ برای اطمینان، شیت را بررسی کن.";
+
+ fetch(GOOGLE_SCRIPT_URL,{
+  method:"POST",
+  mode:"no-cors",
+  headers:{
+   "Content-Type":"text/plain;charset=utf-8"
+  },
+  body:JSON.stringify(data)
+ }).catch(error=>{
+  $("saveStatus").textContent="ارسال نتیجه با خطا مواجه شد. اتصال اینترنت را بررسی کن.";
+  console.error("Google Sheets error:",error);
+ });
+}
+
 function finishExercise(){
  phase="done";
  busy=false;
@@ -650,6 +718,8 @@ function finishExercise(){
   :"تعداد پاسخ‌های نادرست: "+fa(mistakes);
 
  $("resultCard").style.display="block";
+ saveExerciseResult();
+
  $("resultCard").scrollIntoView({behavior:"smooth",block:"center"});
 }
 </script>

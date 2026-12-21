@@ -395,7 +395,7 @@ button:active{transform:scale(.97)}
    <div id="divRankingList" style="font-size:13px;line-height:2">در حال دریافت...</div>
   </div>
  </div>
- <div class="small-label">ملاک رتبه: میانگین امتیازها (حداقل ۵ تمرین کامل). فرمول: ۷۰×(درست/کل) + ۳۰×min(۱، زمان هدف/زمان واقعی)</div>
+ <div class="small-label">ملاک رتبه: میانگین ۵ امتیاز وزنی آخر هر فرد (حداقل ۵ تمرین کامل). امتیاز وزنی = امتیاز خام × ضریب سختی (همیشه ≥ ۱). فرمول امتیاز خام: ۷۰×(درست/کل) + ۳۰×min(۱، زمان هدف/زمان واقعی)</div>
  <div class="controls">
   <button class="secondary" onclick="goToHomeMenu()">🏠 صفحه اول</button>
  </div>
@@ -514,7 +514,7 @@ const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 const faToEn=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const digitsFromRight=s=>s.split("").reverse().map(Number);
 
-/* پر کردن لیست دانش‌آموزان: انتخاب نام پیش‌فرض، سپس «وارد کردن نام» اول لیست، بقیه تصادفی */
+/* پر کردن لیست دانش‌آموزان */
 (function initStudentSelect(){
  const arr=STUDENTS.slice().sort(()=>Math.random()-0.5);
  const sel=$("studentName");
@@ -539,28 +539,22 @@ const digitsFromRight=s=>s.split("").reverse().map(Number);
  });
 })();
 
-/* نمایش/مخفی کردن کادر نام دلخواه و فوکوس خودکار */
 $("studentName").addEventListener("change",()=>{
  const customWrap=$("customNameWrap");
  const customInput=$("customNameInput");
  if($("studentName").value==="__custom__"){
   customWrap.style.display="block";
-  setTimeout(()=>{
-   customInput.focus();
-  },80);
+  setTimeout(()=>{ customInput.focus(); },80);
  }else{
   customWrap.style.display="none";
   customInput.value="";
  }
 });
 
-/* فیلتر کاراکترهای مجاز: فقط اعداد، علائم نگارشی و ایموجی */
 $("customNameInput").addEventListener("input",()=>{
  const val=$("customNameInput").value;
  const cleaned=val.replace(/[A-Za-z\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g,"");
- if(cleaned!==val){
-  $("customNameInput").value=cleaned;
- }
+ if(cleaned!==val){ $("customNameInput").value=cleaned; }
 });
 
 /* وضعیت مشترک */
@@ -586,6 +580,7 @@ let mulMistakes=0,mulStepsDone=0,mulTotalQuestions=0,mulCorrectCount=0;
 let currentQuestionType="";
 let exerciseStartTime=0;
 let mulSaveAttempted=false;
+let mulDifficulty=0;
 
 /* وضعیت تقسیم */
 let divDividend="",divDivisor="";
@@ -593,6 +588,7 @@ let divMistakes=0,divCorrectCount=0,divTotalQuestions=0;
 let divStartTime=0,divSaveAttempted=false;
 let canvasW=720,bracketX=370,cellW=40,cellGap=6;
 let divLayout={};
+let divDifficulty=0;
 
 /* ========== ابزارهای مشترک ========== */
 function registerDivCleanup(fn){
@@ -648,9 +644,7 @@ function getStudentName(){
  return selVal;
 }
 
-/* ========== محاسبه امتیاز بر اساس فرمول خواسته‌شده ==========
-   score = 70 * (correct / total) + 30 * Math.min(1, targetTime / actualTime)
-*/
+/* ========== محاسبه امتیاز خام ========== */
 function calcScore(correct,total,targetTime,actualTime){
  const acc = total>0 ? correct/total : 0;
  const safeActual = Math.max(1, actualTime);
@@ -659,7 +653,19 @@ function calcScore(correct,total,targetTime,actualTime){
  return Math.max(0, Math.round(score*10)/10);
 }
 
-/* زمان هدف متناسب با تعداد مراحل تمرین */
+/* ========== ضریب سختی (همیشه ≥ ۱) ==========
+   difficultyFactor = 1 + 0.05 * (difficulty / 10)
+*/
+const DIFFICULTY_REF = 10;
+const DIFFICULTY_BETA = 0.05;
+function difficultyFactor(difficulty){
+ return 1 + DIFFICULTY_BETA * (difficulty / DIFFICULTY_REF);
+}
+function calcWeightedScore(score,difficulty){
+ return Math.round(score * difficultyFactor(difficulty) * 10) / 10;
+}
+
+/* زمان هدف */
 function mulTargetTime(totalSteps){ return Math.max(30, totalSteps*4); }
 function divTargetTime(totalQ){ return Math.max(40, totalQ*6); }
 
@@ -695,7 +701,7 @@ function renderRankList(elId,list){
  list.forEach((item,idx)=>{
   html+=`<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.05);padding:6px 10px;border-radius:10px;margin-bottom:6px">
    <span>${idx+1}. ${item.name}</span>
-   <span>میانگین: ${fa(item.avgScore.toFixed(1))} (${fa(item.count)} تمرین)</span>
+   <span>میانگین وزنی ۵ تمرین آخر: ${fa(item.avgScore.toFixed(1))} (${fa(item.count)} تمرین)</span>
   </div>`;
  });
  el.innerHTML=html;
@@ -763,6 +769,7 @@ function beginExercise(){
  phase="product";
  mulMistakes=0;mulStepsDone=0;mulCorrectCount=0;
  mulTotalQuestions=A.length*B.length+width;
+ mulDifficulty=A.length*B.length;
  started=true;questionOpen=false;busy=false;
  waitingForZeros=false;
  exerciseStartTime=Date.now();
@@ -1022,7 +1029,7 @@ function writeSumDigit(){
  },950);
 }
 
-/* ثبت نتیجه با امتیاز و بررسی پاسخ واقعی Apps Script */
+/* ثبت نتیجه */
 async function sendResultToSheet(data,statusEl){
  statusEl.textContent="در حال ارسال نتیجه به شیت...";
  try{
@@ -1053,7 +1060,8 @@ function saveExerciseResult(){
  const duration=Math.max(1,Math.round((Date.now()-exerciseStartTime)/1000));
  const target=mulTargetTime(mulTotalQuestions);
  const score=calcScore(mulCorrectCount,mulTotalQuestions,target,duration);
- $("mulScoreBadge").textContent="امتیاز ثبت‌شده: "+fa(score.toFixed(1));
+ const weighted=calcWeightedScore(score,mulDifficulty);
+ $("mulScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));
  const data={
   name:studentName,
   lesson:"ضرب",
@@ -1062,7 +1070,9 @@ function saveExerciseResult(){
   errors:mulMistakes,
   duration:duration,
   target:target,
-  score:score
+  score:score,
+  difficulty:mulDifficulty,
+  weightedScore:weighted
  };
  sendResultToSheet(data,$("saveStatus"));
 }
@@ -1461,6 +1471,7 @@ function beginDivision(){
  divTotalQuestions=0;
  divStartTime=Date.now();
  divSaveAttempted=false;
+ divDifficulty=divDividend.length + divDivisor.length;
 
  $("startCard").style.display="none";
  $("rankingCard").style.display="none";
@@ -1964,7 +1975,8 @@ function saveDivisionResult(){
  const duration=Math.max(1,Math.round((Date.now()-divStartTime)/1000));
  const target=divTargetTime(divTotalQuestions);
  const score=calcScore(divCorrectCount,divTotalQuestions,target,duration);
- $("divisionScoreBadge").textContent="امتیاز ثبت‌شده: "+fa(score.toFixed(1));
+ const weighted=calcWeightedScore(score,divDifficulty);
+ $("divisionScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));
  const data={
   name:studentName,
   lesson:"تقسیم",
@@ -1973,7 +1985,9 @@ function saveDivisionResult(){
   errors:divMistakes,
   duration:duration,
   target:target,
-  score:score
+  score:score,
+  difficulty:divDifficulty,
+  weightedScore:weighted
  };
  sendResultToSheet(data,$("divisionSaveStatus"));
 }

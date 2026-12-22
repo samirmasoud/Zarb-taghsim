@@ -1,1996 +1,2003 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ضرب و تقسیم</title>
-<style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;padding:16px 10px 35px;font-family:Tahoma,Arial,sans-serif;
- background:linear-gradient(145deg,#101827,#172b43);
- color:#f1f5f9;min-height:100vh
-}
-.container{max-width:780px;margin:auto}
-.header{text-align:center;margin:8px 0 20px}
-.header h1{font-size:27px;margin:0 0 9px;color:#e0f2fe}
-.header p{font-size:13px;color:#a9bfd5;margin:0}
-.card{
- background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
- border-radius:20px;padding:17px;margin-bottom:15px;
- box-shadow:0 12px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px)
-}
-.start-card{text-align:center;padding:25px 16px}
-.start-card h2{margin:0 0 10px;font-size:20px}
-.start-card p{color:#b9c9d9;font-size:13px;line-height:2;margin:0 0 18px}
-.student-input{
- display:block;width:100%;max-width:330px;height:48px;
- margin:0 auto 15px;padding:10px 13px;border-radius:12px;
- border:2px solid #475569;background:#f8fafc;color:#0f172a;
- font-family:Tahoma;font-size:15px;text-align:center;outline:none
-}
-.student-input:focus{border-color:#38bdf8}
-.name-error{font-size:12px;color:#fca5a5;min-height:20px;margin-bottom:8px}
-button{
- border:0;border-radius:13px;padding:12px 18px;font-family:inherit;
- font-size:14px;font-weight:bold;cursor:pointer;transition:.2s
-}
-button:active{transform:scale(.97)}
-.primary{background:linear-gradient(135deg,#38bdf8,#2563eb);color:white;box-shadow:0 6px 18px #2563eb44}
-.secondary{background:#334155;color:#e2e8f0}
-.menu-btn{background:#475569;color:#f8fafc}
-.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
-.controls button{font-size:12px;padding:10px 15px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.status{font-size:13px;color:#cbd5e1}
-.progress-wrap{height:8px;background:#334155;border-radius:20px;overflow:hidden;margin-top:13px}
-.progress{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#818cf8);transition:width .4s}
-.instruction{text-align:center;color:#cbd5e1;font-size:13px;line-height:2;margin:5px 0 15px}
-.board-card{overflow:hidden}
-.board-title{text-align:center;font-size:16px;color:#dbeafe;margin:0 0 15px}
-.board-scroll{overflow-x:auto;padding:17px 5px}
-.board{direction:ltr;display:flex;flex-direction:column;gap:5px;width:max-content;min-width:100%;align-items:center}
-.digit-row{
- direction:ltr;display:grid;grid-template-columns:repeat(var(--cols),minmax(37px,1fr));
- gap:5px;width:100%;max-width:510px;min-width:calc(var(--cols)*42px)
-}
-.cell{
- height:48px;display:flex;align-items:center;justify-content:center;
- border-radius:10px;background:rgba(255,255,255,.055);
- border:1px solid rgba(255,255,255,.07);
- font-size:21px;font-weight:bold;position:relative;
- transition:background .3s,border .3s,transform .3s
-}
-.empty{background:transparent;border-color:transparent}
-.factor-cell{background:#243b55;color:#f8fafc}
-.factor-active{
- background:#991b1b!important;border:2px solid #ff8585!important;
- color:#fff!important;box-shadow:0 0 13px #ef4444aa
-}
-.lower-active{
- background:#a16207!important;border:2px solid #fde047!important;
- color:#fff!important;box-shadow:0 0 13px #eab308aa
-}
-.sign-row{
- direction:ltr;display:grid;
- grid-template-columns:repeat(var(--cols),minmax(37px,1fr));
- gap:5px;width:100%;max-width:510px;
- min-width:calc(var(--cols)*42px);
- height:28px;align-items:center
-}
-.sign-row span{
- display:flex;align-items:center;justify-content:center;
- font-size:25px;color:#93c5fd;height:28px
-}
-.line-row{
- height:5px;width:100%;max-width:510px;
- min-width:calc(var(--cols)*42px);
- background:#93c5fd;border-radius:5px;margin:3px 0
-}
-.partial-cell{background:#1e344c;color:#e2e8f0}
-.zero-shift{color:#4ade80!important;background:#123d34!important;border-color:#16866a!important}
-.active-cell{
- background:#00a6e8!important;
- border:3px solid #ffffff!important;
- color:#ffffff!important;
- cursor:pointer;
- box-shadow:0 0 0 4px #38bdf866,0 0 22px 8px #0ea5e9cc!important;
- animation:strongPulse .72s infinite ease-in-out!important;
- z-index:2
-}
-@keyframes strongPulse{
- 0%,100%{
-  transform:scale(1);
-  box-shadow:0 0 0 3px #38bdf866,0 0 15px 5px #0ea5e9aa
- }
- 50%{
-  transform:scale(1.13);
-  box-shadow:0 0 0 8px #38bdf888,0 0 29px 12px #0ea5e9ee
- }
-}
-.done-cell{background:#164e3b!important;color:#bbf7d0!important;border-color:#22c55e!important}
-.sum-active{
- background:#7c3aed!important;border:3px solid #ffffff!important;
- color:white!important;cursor:pointer;
- box-shadow:0 0 0 5px #a78bfa77,0 0 24px 9px #8b5cf6cc!important;
- animation:strongPulse .72s infinite ease-in-out!important
-}
-.final-cell{background:#29204c;color:#ddd6fe;border-color:#6d5bd0}
-.carry-mark{
- position:absolute;top:-12px;right:-5px;min-width:21px;height:21px;
- border-radius:50%;background:#7e22ce;color:white;font-size:11px;
- display:flex;align-items:center;justify-content:center;
- border:1px solid #e9d5ff;z-index:3;padding:0 4px;
- box-shadow:0 2px 8px #0008
-}
-.zero-enter{animation:zeroIn .8s ease-out both}
-@keyframes zeroIn{
- 0%{opacity:0;transform:translateY(-25px) scale(.35)}
- 65%{opacity:1;transform:translateY(4px) scale(1.2)}
- 100%{opacity:1;transform:translateY(0) scale(1)}
-}
-.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:13px;margin-top:14px;font-size:11px;color:#cbd5e1}
-.legend span{display:flex;align-items:center;gap:5px}
-.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
-.dot.red{background:#ef4444}
-.dot.yellow{background:#eab308}
-.dot.purple{background:#a855f7}
-.dot.green{background:#22c55e}
-.dot.blue{background:#38bdf8}
-.small-label{font-size:11px;color:#94a3b8;text-align:center;margin-top:9px}
-.module-title{
- font-size:16px;color:#cbd5e1;margin:0 0 12px;text-align:center
-}
-.modal-backdrop{
- position:fixed;inset:0;background:rgba(2,6,23,.74);
- display:flex;align-items:center;justify-content:center;padding:18px;
- opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;z-index:20
-}
-.modal-backdrop.show{opacity:1;visibility:visible}
-.modal{
- width:100%;max-width:370px;background:#f8fafc;color:#0f172a;
- border-radius:22px;padding:24px 20px;text-align:center;
- transform:translateY(25px) scale(.96);transition:transform .45s;
- box-shadow:0 25px 70px #0008
-}
-.modal-backdrop.show .modal{transform:translateY(0) scale(1)}
-.modal h3{margin:0 0 13px;font-size:19px;color:#1e3a8a}
-.question{font-size:25px;font-weight:bold;margin:15px 0;color:#0f172a;direction:ltr}
-.carry-expression{color:#9333ea;font-weight:bold}
-.answer-input{
- width:100%;height:53px;border:2px solid #cbd5e1;border-radius:12px;
- text-align:center;font-size:25px;font-family:Tahoma;outline:none;
- margin:7px 0 9px;background:white;color:#0f172a
-}
-.answer-input:focus{border-color:#3b82f6}
-.feedback{font-size:13px;min-height:22px;margin:3px 0;color:#dc2626}
-.hint{font-size:12px;color:#64748b;line-height:1.8}
-.result{text-align:center;padding:20px}
-.result h2{color:#86efac}
-.result-number{font-size:24px;color:#fde68a;direction:ltr;margin:15px}
-.score-badge{
- display:inline-block;margin:10px auto;padding:10px 20px;border-radius:14px;
- background:linear-gradient(135deg,#0f766e,#0d9488);color:#ecfeff;
- font-size:20px;font-weight:bold;box-shadow:0 8px 20px #0d948844
-}
-.save-status{font-size:12px;line-height:2;color:#cbd5e1;margin-top:12px}
-
-/* ================= Division Specific Styles ================= */
+<!DOCTYPE html>  <html lang="fa" dir="rtl">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>ضرب و تقسیم</title>  
+<style>  
+*{box-sizing:border-box}  
+html{scroll-behavior:smooth}  
+body{  
+ margin:0;padding:16px 10px 35px;font-family:Tahoma,Arial,sans-serif;  
+ background:linear-gradient(145deg,#101827,#172b43);  
+ color:#f1f5f9;min-height:100vh  
+}  
+.container{max-width:780px;margin:auto}  
+.header{text-align:center;margin:8px 0 20px}  
+.header h1{font-size:27px;margin:0 0 9px;color:#e0f2fe}  
+.header p{font-size:13px;color:#a9bfd5;margin:0}  
+.card{  
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);  
+ border-radius:20px;padding:17px;margin-bottom:15px;  
+ box-shadow:0 12px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px)  
+}  
+.start-card{text-align:center;padding:25px 16px}  
+.start-card h2{margin:0 0 10px;font-size:20px}  
+.start-card p{color:#b9c9d9;font-size:13px;line-height:2;margin:0 0 18px}  
+.student-input{  
+ display:block;width:100%;max-width:330px;height:48px;  
+ margin:0 auto 15px;padding:10px 13px;border-radius:12px;  
+ border:2px solid #475569;background:#f8fafc;color:#0f172a;  
+ font-family:Tahoma;font-size:15px;text-align:center;outline:none  
+}  
+.student-input:focus{border-color:#38bdf8}  
+.name-error{font-size:12px;color:#fca5a5;min-height:20px;margin-bottom:8px}  
+button{  
+ border:0;border-radius:13px;padding:12px 18px;font-family:inherit;  
+ font-size:14px;font-weight:bold;cursor:pointer;transition:.2s  
+}  
+button:active{transform:scale(.97)}  
+.primary{background:linear-gradient(135deg,#38bdf8,#2563eb);color:white;box-shadow:0 6px 18px #2563eb44}  
+.secondary{background:#334155;color:#e2e8f0}  
+.menu-btn{background:#475569;color:#f8fafc}  
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}  
+.controls button{font-size:12px;padding:10px 15px}  
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}  
+.status{font-size:13px;color:#cbd5e1}  
+.progress-wrap{height:8px;background:#334155;border-radius:20px;overflow:hidden;margin-top:13px}  
+.progress{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#818cf8);transition:width .4s}  
+.instruction{text-align:center;color:#cbd5e1;font-size:13px;line-height:2;margin:5px 0 15px}  
+.board-card{overflow:hidden}  
+.board-title{text-align:center;font-size:16px;color:#dbeafe;margin:0 0 15px}  
+.board-scroll{overflow-x:auto;padding:17px 5px}  
+.board{direction:ltr;display:flex;flex-direction:column;gap:5px;width:max-content;min-width:100%;align-items:center}  
+.digit-row{  
+ direction:ltr;display:grid;grid-template-columns:repeat(var(--cols),minmax(37px,1fr));  
+ gap:5px;width:100%;max-width:510px;min-width:calc(var(--cols)*42px)  
+}  
+.cell{  
+ height:48px;display:flex;align-items:center;justify-content:center;  
+ border-radius:10px;background:rgba(255,255,255,.055);  
+ border:1px solid rgba(255,255,255,.07);  
+ font-size:21px;font-weight:bold;position:relative;  
+ transition:background .3s,border .3s,transform .3s  
+}  
+.empty{background:transparent;border-color:transparent}  
+.factor-cell{background:#243b55;color:#f8fafc}  
+.factor-active{  
+ background:#991b1b!important;border:2px solid #ff8585!important;  
+ color:#fff!important;box-shadow:0 0 13px #ef4444aa  
+}  
+.lower-active{  
+ background:#a16207!important;border:2px solid #fde047!important;  
+ color:#fff!important;box-shadow:0 0 13px #eab308aa  
+}  
+.sign-row{  
+ direction:ltr;display:grid;  
+ grid-template-columns:repeat(var(--cols),minmax(37px,1fr));  
+ gap:5px;width:100%;max-width:510px;  
+ min-width:calc(var(--cols)*42px);  
+ height:28px;align-items:center  
+}  
+.sign-row span{  
+ display:flex;align-items:center;justify-content:center;  
+ font-size:25px;color:#93c5fd;height:28px  
+}  
+.line-row{  
+ height:5px;width:100%;max-width:510px;  
+ min-width:calc(var(--cols)*42px);  
+ background:#93c5fd;border-radius:5px;margin:3px 0  
+}  
+.partial-cell{background:#1e344c;color:#e2e8f0}  
+.zero-shift{color:#4ade80!important;background:#123d34!important;border-color:#16866a!important}  
+.active-cell{  
+ background:#00a6e8!important;  
+ border:3px solid #ffffff!important;  
+ color:#ffffff!important;  
+ cursor:pointer;  
+ box-shadow:0 0 0 4px #38bdf866,0 0 22px 8px #0ea5e9cc!important;  
+ animation:strongPulse .72s infinite ease-in-out!important;  
+ z-index:2  
+}  
+@keyframes strongPulse{  
+ 0%,100%{  
+  transform:scale(1);  
+  box-shadow:0 0 0 3px #38bdf866,0 0 15px 5px #0ea5e9aa  
+ }  
+ 50%{  
+  transform:scale(1.13);  
+  box-shadow:0 0 0 8px #38bdf888,0 0 29px 12px #0ea5e9ee  
+ }  
+}  
+.done-cell{background:#164e3b!important;color:#bbf7d0!important;border-color:#22c55e!important}  
+.sum-active{  
+ background:#7c3aed!important;border:3px solid #ffffff!important;  
+ color:white!important;cursor:pointer;  
+ box-shadow:0 0 0 5px #a78bfa77,0 0 24px 9px #8b5cf6cc!important;  
+ animation:strongPulse .72s infinite ease-in-out!important  
+}  
+.final-cell{background:#29204c;color:#ddd6fe;border-color:#6d5bd0}  
+.carry-mark{  
+ position:absolute;top:-12px;right:-5px;min-width:21px;height:21px;  
+ border-radius:50%;background:#7e22ce;color:white;font-size:11px;  
+ display:flex;align-items:center;justify-content:center;  
+ border:1px solid #e9d5ff;z-index:3;padding:0 4px;  
+ box-shadow:0 2px 8px #0008  
+}  
+.zero-enter{animation:zeroIn .8s ease-out both}  
+@keyframes zeroIn{  
+ 0%{opacity:0;transform:translateY(-25px) scale(.35)}  
+ 65%{opacity:1;transform:translateY(4px) scale(1.2)}  
+ 100%{opacity:1;transform:translateY(0) scale(1)}  
+}  
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:13px;margin-top:14px;font-size:11px;color:#cbd5e1}  
+.legend span{display:flex;align-items:center;gap:5px}  
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}  
+.dot.red{background:#ef4444}  
+.dot.yellow{background:#eab308}  
+.dot.purple{background:#a855f7}  
+.dot.green{background:#22c55e}  
+.dot.blue{background:#38bdf8}  
+.small-label{font-size:11px;color:#94a3b8;text-align:center;margin-top:9px}  
+.module-title{  
+ font-size:16px;color:#cbd5e1;margin:0 0 12px;text-align:center  
+}  
+.modal-backdrop{  
+ position:fixed;inset:0;background:rgba(2,6,23,.74);  
+ display:flex;align-items:center;justify-content:center;padding:18px;  
+ opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;z-index:20  
+}  
+.modal-backdrop.show{opacity:1;visibility:visible}  
+.modal{  
+ width:100%;max-width:370px;background:#f8fafc;color:#0f172a;  
+ border-radius:22px;padding:24px 20px;text-align:center;  
+ transform:translateY(25px) scale(.96);transition:transform .45s;  
+ box-shadow:0 25px 70px #0008  
+}  
+.modal-backdrop.show .modal{transform:translateY(0) scale(1)}  
+.modal h3{margin:0 0 13px;font-size:19px;color:#1e3a8a}  
+.question{font-size:25px;font-weight:bold;margin:15px 0;color:#0f172a;direction:ltr}  
+.carry-expression{color:#9333ea;font-weight:bold}  
+.answer-input{  
+ width:100%;height:53px;border:2px solid #cbd5e1;border-radius:12px;  
+ text-align:center;font-size:25px;font-family:Tahoma;outline:none;  
+ margin:7px 0 9px;background:white;color:#0f172a  
+}  
+.answer-input:focus{border-color:#3b82f6}  
+.feedback{font-size:13px;min-height:22px;margin:3px 0;color:#dc2626}  
+.hint{font-size:12px;color:#64748b;line-height:1.8}  
+.result{text-align:center;padding:20px}  
+.result h2{color:#86efac}  
+.result-number{font-size:24px;color:#fde68a;direction:ltr;margin:15px}  
+.score-badge{  
+ display:inline-block;margin:10px auto;padding:10px 20px;border-radius:14px;  
+ background:linear-gradient(135deg,#0f766e,#0d9488);color:#ecfeff;  
+ font-size:20px;font-weight:bold;box-shadow:0 8px 20px #0d948844  
+}  
+.save-status{font-size:12px;line-height:2;color:#cbd5e1;margin-top:12px}  /* ================= Division Specific Styles ================= */
 .division-board-wrap{
- direction:ltr;
- overflow:auto;
- padding:10px 4px 20px;
- width:100%;
- max-height:78vh;
+direction:ltr;
+overflow:auto;
+padding:10px 4px 20px;
+width:100%;
+max-height:78vh;
 }
 .chakshi-scaler{
- transform-origin:top left;
- transition:transform .55s cubic-bezier(.22,1,.36,1);
- width:max-content;
- margin:0 auto;
+transform-origin:top left;
+transition:transform .55s cubic-bezier(.22,1,.36,1);
+width:max-content;
+margin:0 auto;
 }
 .chakshi-canvas{
- position:relative;
- direction:ltr;
- background:rgba(15,23,42,.45);
- border:1px solid rgba(255,255,255,.08);
- border-radius:16px;
- padding:16px;
+position:relative;
+direction:ltr;
+background:rgba(15,23,42,.45);
+border:1px solid rgba(255,255,255,.08);
+border-radius:16px;
+padding:16px;
 }
 .chakshi-bracket-v{
- position:absolute;
- width:4px;
- background:#60a5fa;
- border-radius:2px;
+position:absolute;
+width:4px;
+background:#60a5fa;
+border-radius:2px;
 }
 .chakshi-bracket-h{
- position:absolute;
- height:4px;
- background:#60a5fa;
- border-radius:2px;
+position:absolute;
+height:4px;
+background:#60a5fa;
+border-radius:2px;
 }
 .div-cell{
- position:absolute;
- width:40px;height:48px;
- border-radius:8px;
- border:1.5px solid rgba(255,255,255,.22);
- background:rgba(255,255,255,.06);
- color:#f8fafc;
- display:flex;align-items:center;justify-content:center;
- font-size:20px;font-weight:bold;
- transition:all .4s ease;
- z-index:2;
+position:absolute;
+width:40px;height:48px;
+border-radius:8px;
+border:1.5px solid rgba(255,255,255,.22);
+background:rgba(255,255,255,.06);
+color:#f8fafc;
+display:flex;align-items:center;justify-content:center;
+font-size:20px;font-weight:bold;
+transition:all .4s ease;
+z-index:2;
 }
 .div-cell.two-digit{
- font-size:14px;
- letter-spacing:-1px;
+font-size:14px;
+letter-spacing:-1px;
 }
 .div-cell.hl-blue{
- background:#0284c7!important;border-color:#7dd3fc!important;color:#fff!important;
- box-shadow:0 0 12px #38bdf8aa;
+background:#0284c7!important;border-color:#7dd3fc!important;color:#fff!important;
+box-shadow:0 0 12px #38bdf8aa;
 }
 .div-cell.hl-green{
- background:#15803d!important;border-color:#86efac!important;color:#fff!important;
- box-shadow:0 0 12px #22c55eaa;
+background:#15803d!important;border-color:#86efac!important;color:#fff!important;
+box-shadow:0 0 12px #22c55eaa;
 }
 .div-cell.hl-yellow{
- background:#a16207!important;border-color:#fde047!important;color:#fff!important;
- box-shadow:0 0 12px #eab308aa;
+background:#a16207!important;border-color:#fde047!important;color:#fff!important;
+box-shadow:0 0 12px #eab308aa;
 }
 .div-cell.mul-active-yellow{
- background:#a16207!important;
- border:2px solid #fde047!important;
- color:#fff!important;
- animation:fastPulseYellow .35s infinite ease-in-out!important;
- z-index:5;
+background:#a16207!important;
+border:2px solid #fde047!important;
+color:#fff!important;
+animation:fastPulseYellow .35s infinite ease-in-out!important;
+z-index:5;
 }
 .div-cell.mul-active-green{
- background:#15803d!important;
- border:2px solid #86efac!important;
- color:#fff!important;
- animation:fastPulseGreen .35s infinite ease-in-out!important;
- z-index:5;
+background:#15803d!important;
+border:2px solid #86efac!important;
+color:#fff!important;
+animation:fastPulseGreen .35s infinite ease-in-out!important;
+z-index:5;
 }
 @keyframes fastPulseYellow{
- 0%,100%{transform:scale(1);box-shadow:0 0 4px #eab308}
- 50%{transform:scale(1.14);box-shadow:0 0 16px 4px #fde047}
+0%,100%{transform:scale(1);box-shadow:0 0 4px #eab308}
+50%{transform:scale(1.14);box-shadow:0 0 16px 4px #fde047}
 }
 @keyframes fastPulseGreen{
- 0%,100%{transform:scale(1);box-shadow:0 0 4px #22c55e}
- 50%{transform:scale(1.14);box-shadow:0 0 16px 4px #86efac}
+0%,100%{transform:scale(1);box-shadow:0 0 4px #22c55e}
+50%{transform:scale(1.14);box-shadow:0 0 16px 4px #86efac}
 }
 .div-cell.hl-purple-border{
- border-color:#a855f7!important;background:rgba(168,85,247,.16)!important;
+border-color:#a855f7!important;background:rgba(168,85,247,.16)!important;
 }
 .div-cell.borrow-old{
- background:#7f1d1d!important;color:#fecaca!important;
- text-decoration:line-through;border-color:#ef4444!important;
+background:#7f1d1d!important;color:#fecaca!important;
+text-decoration:line-through;border-color:#ef4444!important;
 }
 .div-cell.borrow-new{
- background:#1d4ed8!important;border-color:#93c5fd!important;color:#fff!important;
- animation:popCell .55s ease;
+background:#1d4ed8!important;border-color:#93c5fd!important;color:#fff!important;
+animation:popCell .55s ease;
 }
 @keyframes popCell{
- 0%{transform:scale(.65)} 70%{transform:scale(1.18)} 100%{transform:scale(1)}
+0%{transform:scale(.65)} 70%{transform:scale(1.18)} 100%{transform:scale(1)}
 }
 .div-cell.div-clickable{
- cursor:pointer;
- background:#00a6e8!important;
- border:3px solid #fff!important;
- color:#fff!important;
- box-shadow:0 0 0 4px #38bdf866,0 0 20px 7px #0ea5e9cc!important;
- animation:strongPulse .72s infinite ease-in-out!important;
- z-index:6;
+cursor:pointer;
+background:#00a6e8!important;
+border:3px solid #fff!important;
+color:#fff!important;
+box-shadow:0 0 0 4px #38bdf866,0 0 20px 7px #0ea5e9cc!important;
+animation:strongPulse .72s infinite ease-in-out!important;
+z-index:6;
 }
 .div-cell.div-clickable-purple{
- cursor:pointer;
- background:#7c3aed!important;
- border:3px solid #fff!important;
- color:#fff!important;
- box-shadow:0 0 0 4px #a78bfa77,0 0 20px 7px #8b5cf6cc!important;
- animation:strongPulse .72s infinite ease-in-out!important;
- z-index:6;
+cursor:pointer;
+background:#7c3aed!important;
+border:3px solid #fff!important;
+color:#fff!important;
+box-shadow:0 0 0 4px #a78bfa77,0 0 20px 7px #8b5cf6cc!important;
+animation:strongPulse .72s infinite ease-in-out!important;
+z-index:6;
 }
 .carry-sticker{
- position:absolute;
- top:-11px;right:-6px;
- width:22px;height:22px;
- border-radius:50%;
- background:#7e22ce;color:#fff;
- border:1px solid #e9d5ff;
- font-size:11px;font-weight:bold;
- display:flex;align-items:center;justify-content:center;
- z-index:5;
- box-shadow:0 2px 6px rgba(0,0,0,.5);
+position:absolute;
+top:-11px;right:-6px;
+width:22px;height:22px;
+border-radius:50%;
+background:#7e22ce;color:#fff;
+border:1px solid #e9d5ff;
+font-size:11px;font-weight:bold;
+display:flex;align-items:center;justify-content:center;
+z-index:5;
+box-shadow:0 2px 6px rgba(0,0,0,.5);
 }
 .div-sub-line{
- position:absolute;
- height:4px;
- background:#ef4444;
- border-radius:2px;
- z-index:1;
- transition:opacity .3s;
+position:absolute;
+height:4px;
+background:#ef4444;
+border-radius:2px;
+z-index:1;
+transition:opacity .3s;
 }
 .anim-dup{
- transition:transform 2.4s cubic-bezier(.22,1,.36,1), opacity .8s;
- z-index:20;
+transition:transform 2.4s cubic-bezier(.22,1,.36,1), opacity .8s;
+z-index:20;
 }
 .div-float-popup{
- position:sticky;
- top:8px;
- z-index:15;
- margin:0 auto 12px;
- max-width:530px;
- background:linear-gradient(135deg,#1e3a8a,#312e81);
- color:#e0f2fe;
- border:1px solid #60a5fa;
- border-radius:14px;
- padding:11px 16px;
- font-size:13.5px;
- line-height:1.9;
- text-align:center;
- box-shadow:0 10px 28px rgba(0,0,0,.45);
- opacity:0;
- transform:translateY(-8px);
- pointer-events:none;
- transition:opacity .3s,transform .3s;
+position:sticky;
+top:8px;
+z-index:15;
+margin:0 auto 12px;
+max-width:530px;
+background:linear-gradient(135deg,#1e3a8a,#312e81);
+color:#e0f2fe;
+border:1px solid #60a5fa;
+border-radius:14px;
+padding:11px 16px;
+font-size:13.5px;
+line-height:1.9;
+text-align:center;
+box-shadow:0 10px 28px rgba(0,0,0,.45);
+opacity:0;
+transform:translateY(-8px);
+pointer-events:none;
+transition:opacity .3s,transform .3s;
 }
 .div-float-popup.show{
- opacity:1;
- transform:translateY(0);
- pointer-events:auto;
+opacity:1;
+transform:translateY(0);
+pointer-events:auto;
 }
 .division-legend{
- display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11px;color:#cbd5e1;
+display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11px;color:#cbd5e1;
 }
 @media(max-width:480px){
- body{padding:12px 8px 25px}
- .header h1{font-size:23px}
- .card{padding:13px;border-radius:16px}
- .cell{height:43px;font-size:19px}
- .digit-row,.sign-row{gap:4px}
- .instruction{font-size:12px}
- .question{font-size:22px}
+body{padding:12px 8px 25px}
+.header h1{font-size:23px}
+.card{padding:13px;border-radius:16px}
+.cell{height:43px;font-size:19px}
+.digit-row,.sign-row{gap:4px}
+.instruction{font-size:12px}
+.question{font-size:22px}
 }
 </style>
-</head>
-<body>
-<div class="container">
 
-<header class="header">
- <h1>✖️ ضرب و تقسیم</h1>
- <p>آموزش مرحله‌ای عملیات ریاضی</p>
-</header>
-
-<!-- صفحه اول -->
-<section class="card start-card" id="startCard">
- <h2>انتخاب بخش تمرین</h2>
- <p>نام دانش‌آموز را انتخاب کن، سپس بخش ضرب یا تقسیم چکشی را انتخاب کن.</p>
- <select class="student-input" id="studentName">
-  <option value="">انتخاب نام</option>
- </select>
- <div id="customNameWrap" style="display:none;margin:0 auto 12px;max-width:330px;text-align:right">
-  <label for="customNameInput" style="display:block;font-size:12px;color:#b9c9d9;margin-bottom:6px">نام دلخواه (فقط اعداد، علائم نگارشی و ایموجی):</label>
-  <input class="student-input" id="customNameInput" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۲۳ 😊 !" style="margin:0">
- </div>
- <div class="name-error" id="nameError"></div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
-  <button class="primary" onclick="newExercise()">شروع تمرین ضرب</button>
-  <button class="primary" style="background:linear-gradient(135deg,#22c55e,#15803d)" onclick="startDivisionExercise()">شروع تمرین تقسیم چکشی</button>
-  <button class="secondary" onclick="showRankings()">🏆 رتبه‌ها</button>
- </div>
-</section>
-
-<!-- کارت رتبه‌ها -->
-<section class="card" id="rankingCard" style="display:none">
- <h3 class="module-title">🏆 رتبه‌های برتر</h3>
- <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-  <div style="flex:1;min-width:260px">
-   <h4 style="text-align:center;color:#93c5fd;margin:6px 0">پنج نفر برتر ضرب</h4>
-   <div id="mulRankingList" style="font-size:13px;line-height:2">در حال دریافت...</div>
-  </div>
-  <div style="flex:1;min-width:260px">
-   <h4 style="text-align:center;color:#86efac;margin:6px 0">پنج نفر برتر تقسیم</h4>
-   <div id="divRankingList" style="font-size:13px;line-height:2">در حال دریافت...</div>
-  </div>
- </div>
- <div class="small-label">ملاک رتبه: میانگین ۵ امتیاز وزنی آخر هر فرد (حداقل ۵ تمرین کامل). امتیاز وزنی = امتیاز خام × ضریب سختی (همیشه ≥ ۱). فرمول امتیاز خام: ۷۰×(درست/کل) + ۳۰×min(۱، زمان هدف/زمان واقعی)</div>
- <div class="controls">
-  <button class="secondary" onclick="goToHomeMenu()">🏠 صفحه اول</button>
- </div>
-</section>
-
-<!-- بخش تقسیم چکشی -->
-<section class="card" id="divisionCard" style="display:none">
- <h3 class="module-title">➗ بخش تقسیم چکشی</h3>
-
- <div class="topline">
-  <span class="status" id="divStepText">آماده‌سازی تقسیم</span>
-  <span class="status" id="divPercentText">۰٪</span>
- </div>
- <div class="progress-wrap"><div class="progress" id="divProgress"></div></div>
-
- <div class="controls" style="margin-top:12px">
-  <button class="secondary" onclick="restartDivision()">↻ شروع مجدد</button>
-  <button class="primary" onclick="newDivisionExercise()">✚ تقسیم جدید</button>
-  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>
- </div>
-
- <div class="div-float-popup" id="divPopup"></div>
-
- <div class="division-board-wrap" id="divisionBoardWrap">
-  <div class="chakshi-scaler" id="chakshiScaler">
-   <div class="chakshi-canvas" id="chakshiCanvas"></div>
-  </div>
- </div>
-
- <div class="division-legend">
-  <span><i class="dot blue"></i> رقم‌های انتخاب‌شده مقسوم</span>
-  <span><i class="dot yellow"></i> رقم فعال مقسوم‌علیه / ضرب و تفریق</span>
-  <span><i class="dot green"></i> خارج قسمت</span>
-  <span><i class="dot purple"></i> ذخیره</span>
- </div>
- <div class="small-label">برای شروع هر مرحله، ابتدا روی خانه چشمک‌زن کلیک کن.</div>
-</section>
-
-<!-- کارت پایان تقسیم -->
-<section class="card result" id="divisionResultCard" style="display:none">
- <h2>🎉 آفرین! تقسیم تمام شد.</h2>
- <div>خارج قسمت و باقی‌مانده:</div>
- <div class="result-number" id="divisionResultNumber"></div>
- <p id="divisionResultMessage"></p>
- <div class="score-badge" id="divisionScoreBadge"></div>
- <div class="save-status" id="divisionSaveStatus"></div>
- <div class="controls">
-  <button class="secondary" onclick="restartDivision()">↻ شروع مجدد</button>
-  <button class="primary" onclick="newDivisionExercise()">✚ تقسیم جدید</button>
-  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>
- </div>
-</section>
-
-<!-- بخش ضرب -->
-<section class="card" id="workCard" style="display:none">
- <div class="topline">
-  <span class="status" id="stepText">مرحله آماده‌سازی</span>
-  <span class="status" id="percentText">۰٪</span>
- </div>
- <div class="progress-wrap"><div class="progress" id="progress"></div></div>
- <div class="controls">
-  <button class="secondary" onclick="restartExercise()">↻ شروع مجدد</button>
-  <button class="primary" onclick="newExercise()">✚ ضرب جدید</button>
-  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>
- </div>
-</section>
-
-<section class="card board-card" id="boardCard" style="display:none">
- <h3 class="board-title">ضرب</h3>
- <p class="instruction" id="instruction"></p>
- <div class="board-scroll"><div class="board" id="board"></div></div>
- <div class="legend">
-  <span><i class="dot red"></i> رقم فعال عامل دوم</span>
-  <span><i class="dot yellow"></i> رقم فعال عامل اول</span>
-  <span><i class="dot purple"></i> ذخیره</span>
-  <span><i class="dot green"></i> صفر جابه‌جایی</span>
- </div>
- <div class="small-label">برای پاسخ به هر سؤال، خانه فعال را لمس کن.</div>
-</section>
-
-<section class="card result" id="resultCard" style="display:none">
- <h2>🎉 آفرین! تمرین تمام شد.</h2>
- <div>حاصل نهایی ضرب:</div>
- <div class="result-number" id="resultNumber"></div>
- <p id="resultMessage"></p>
- <div class="score-badge" id="mulScoreBadge"></div>
- <div class="save-status" id="saveStatus"></div>
- <div class="controls">
-  <button class="secondary" onclick="restartExercise()">↻ شروع مجدد</button>
-  <button class="primary" onclick="newExercise()">✚ ضرب جدید</button>
-  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>
- </div>
-</section>
-
-</div>
-
-<!-- مودال مشترک -->
-<div class="modal-backdrop" id="modalBackdrop">
- <div class="modal">
-  <h3 id="modalTitle">سؤال</h3>
-  <div class="question" id="questionText"></div>
-  <p class="hint" id="questionHint"></p>
-  <input class="answer-input" id="answerInput" type="number" inputmode="numeric" autocomplete="off" placeholder="پاسخ">
-  <div class="feedback" id="feedback"></div>
- </div>
-</div>
-
-<script>
-const GOOGLE_SCRIPT_URL =
- "https://script.google.com/macros/s/AKfycbyeM1-qKLyaPmIWbIpD4QvpnJ1XJE1byqdFngLbOiLqcTfokdp1PIqYJcdBLTY-xuc8Iw/exec";
-
-const STUDENTS = ["سارینا","آیسن","بنیامین","مهیار","ساغر","سینا","امیر رضا","دنیا","علیرضا","آرام","سید محمد حسن","نازنین زهرا"];
-
-const $=id=>document.getElementById(id);
-const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
-const faToEn=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-const digitsFromRight=s=>s.split("").reverse().map(Number);
-
-/* پر کردن لیست دانش‌آموزان */
-(function initStudentSelect(){
- const arr=STUDENTS.slice().sort(()=>Math.random()-0.5);
- const sel=$("studentName");
- sel.innerHTML="";
- const placeholder=document.createElement("option");
- placeholder.value="";
- placeholder.textContent="انتخاب نام";
- placeholder.disabled=true;
- placeholder.selected=true;
- sel.appendChild(placeholder);
-
- const optCustom=document.createElement("option");
- optCustom.value="__custom__";
- optCustom.textContent="وارد کردن نام";
- sel.appendChild(optCustom);
-
- arr.forEach(name=>{
-  const opt=document.createElement("option");
-  opt.value=name;
-  opt.textContent=name;
-  sel.appendChild(opt);
- });
-})();
-
-$("studentName").addEventListener("change",()=>{
- const customWrap=$("customNameWrap");
- const customInput=$("customNameInput");
- if($("studentName").value==="__custom__"){
-  customWrap.style.display="block";
-  setTimeout(()=>{ customInput.focus(); },80);
- }else{
-  customWrap.style.display="none";
-  customInput.value="";
- }
-});
-
-$("customNameInput").addEventListener("input",()=>{
- const val=$("customNameInput").value;
- const cleaned=val.replace(/[A-Za-z\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g,"");
- if(cleaned!==val){ $("customNameInput").value=cleaned; }
-});
-
-/* وضعیت مشترک */
-let studentName="";
-let answerTimer=null;
-let exerciseToken=0;
-let divRunToken=0;
-let divQuestionOpen=false;
-let questionOpen=false;
-let divExpected=0;
-let divModalResolver=null;
-let divActiveAbortInt=null;
-const divCleanupSet=new Set();
-
-/* وضعیت ضرب */
-let A="",B="",width=0;
-let partialRows=[],finalDigits=[];
-let phase="idle",row=0,col=0,carry=0;
-let sumColumn=0,sumCarry=0,expected=0;
-let started=false,busy=false;
-let waitingForZeros=false;
-let mulMistakes=0,mulStepsDone=0,mulTotalQuestions=0,mulCorrectCount=0;
-let currentQuestionType="";
-let exerciseStartTime=0;
-let mulSaveAttempted=false;
-let mulDifficulty=0;
-
-/* وضعیت تقسیم */
-let divDividend="",divDivisor="";
-let divMistakes=0,divCorrectCount=0,divTotalQuestions=0;
-let divStartTime=0,divSaveAttempted=false;
-let canvasW=720,bracketX=370,cellW=40,cellGap=6;
-let divLayout={};
-let divDifficulty=0;
-
-/* ========== ابزارهای مشترک ========== */
-function registerDivCleanup(fn){
- divCleanupSet.add(fn);
- return ()=>divCleanupSet.delete(fn);
-}
-function abortAllDivTimers(){
- divRunToken++;
- divCleanupSet.forEach(fn=>{try{fn();}catch(e){}});
- divCleanupSet.clear();
- if(divActiveAbortInt){clearInterval(divActiveAbortInt);divActiveAbortInt=null;}
- closeModal();
- divQuestionOpen=false;
-}
-function abortAllMulTimers(){
- exerciseToken++;
- clearTimeout(answerTimer);
-}
-function goToHomeMenu(){
- abortAllMulTimers();
- abortAllDivTimers();
- closeModal();
- $("divPopup").classList.remove("show");
- $("rankingCard").style.display="none";
- $("startCard").style.display="block";
- $("divisionCard").style.display="none";
- $("divisionResultCard").style.display="none";
- $("workCard").style.display="none";
- $("boardCard").style.display="none";
- $("resultCard").style.display="none";
- window.scrollTo({top:0,behavior:"smooth"});
-}
-function getStudentName(){
- const selVal=$("studentName").value;
- if(!selVal){
-  $("nameError").textContent="ابتدا نام دانش‌آموز را انتخاب کن.";
-  $("studentName").focus();
-  return null;
- }
- if(selVal==="__custom__"){
-  const custom=$("customNameInput").value.trim();
-  if(!custom){
-   $("nameError").textContent="لطفاً نام مورد نظر را وارد کن.";
-   $("customNameInput").focus();
-   return null;
-  }
-  studentName=custom;
-  $("nameError").textContent="";
-  return custom;
- }
- studentName=selVal;
- $("nameError").textContent="";
- return selVal;
-}
-
-/* ========== محاسبه امتیاز خام ========== */
-function calcScore(correct,total,targetTime,actualTime){
- const acc = total>0 ? correct/total : 0;
- const safeActual = Math.max(1, actualTime);
- const timePart = Math.min(1, targetTime / safeActual);
- const score = 70*acc + 30*timePart;
- return Math.max(0, Math.round(score*10)/10);
-}
-
-/* ========== ضریب سختی (همیشه ≥ ۱) ==========
-   difficultyFactor = 1 + 0.05 * (difficulty / 10)
-*/
-const DIFFICULTY_REF = 10;
-const DIFFICULTY_BETA = 0.05;
-function difficultyFactor(difficulty){
- return 1 + DIFFICULTY_BETA * (difficulty / DIFFICULTY_REF);
-}
-function calcWeightedScore(score,difficulty){
- return Math.round(score * difficultyFactor(difficulty) * 10) / 10;
-}
-
-/* زمان هدف */
-function mulTargetTime(totalSteps){ return Math.max(30, totalSteps*4); }
-function divTargetTime(totalQ){ return Math.max(40, totalQ*6); }
-
-/* ========== رتبه‌ها ========== */
-async function showRankings(){
- $("startCard").style.display="none";
- $("rankingCard").style.display="block";
- $("mulRankingList").innerHTML="در حال دریافت...";
- $("divRankingList").innerHTML="در حال دریافت...";
-
- try{
-  const resp=await fetch(GOOGLE_SCRIPT_URL+"?action=rankings",{method:"GET"});
-  const data=await resp.json();
-  if(!data || !data.status || data.status!=="success"){
-   throw new Error("پاسخ نامعتبر");
-  }
-  renderRankList("mulRankingList",data.mulTop5||[]);
-  renderRankList("divRankingList",data.divTop5||[]);
- }catch(err){
-  $("mulRankingList").innerHTML="دریافت رتبه‌ها ممکن نشد (نیاز به doGet در Apps Script و اینترنت).";
-  $("divRankingList").innerHTML="دریافت رتبه‌ها ممکن نشد.";
-  console.error(err);
- }
-}
-
-function renderRankList(elId,list){
- const el=$(elId);
- if(!list.length){
-  el.innerHTML="هنوز کسی حداقل ۵ تمرین کامل ثبت نکرده است.";
-  return;
- }
- let html="";
- list.forEach((item,idx)=>{
-  html+=`<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.05);padding:6px 10px;border-radius:10px;margin-bottom:6px">
-   <span>${idx+1}. ${item.name}</span>
-   <span>میانگین وزنی ۵ تمرین آخر: ${fa(item.avgScore.toFixed(1))} (${fa(item.count)} تمرین)</span>
-  </div>`;
- });
- el.innerHTML=html;
-}
-
-/* ========== مودال مشترک ========== */
-function openModal(){
- questionOpen=true;
- $("feedback").textContent="";
- $("answerInput").value="";
- $("modalBackdrop").classList.add("show");
- setTimeout(()=>$("answerInput").focus(),320);
-}
-function closeModal(){
- questionOpen=false;
- divQuestionOpen=false;
- clearTimeout(answerTimer);
- $("answerInput").blur();
- $("modalBackdrop").classList.remove("show");
-}
-$("answerInput").addEventListener("input",()=>{
- clearTimeout(answerTimer);
- const raw=$("answerInput").value.trim();
- if(raw==="")return;
- answerTimer=setTimeout(()=>{
-  if(divQuestionOpen)checkDivModalAnswer();
-  else checkMulAnswer();
- },1000);
-});
-$("answerInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"){
-  e.preventDefault();
-  clearTimeout(answerTimer);
-  if(divQuestionOpen)checkDivModalAnswer();
-  else checkMulAnswer();
- }
-});
-
-/* =========================================================
-   بخش ضرب
-   ========================================================= */
-function randomNumber(){
- const len=2+Math.floor(Math.random()*3);
- const min=10**(len-1),max=10**len-1;
- return String(Math.floor(Math.random()*(max-min+1))+min);
-}
-function newExercise(){
- if(!getStudentName())return;
- A=randomNumber();
- B=randomNumber();
- beginExercise();
-}
-function restartExercise(){
- if(!A||!B){newExercise();return}
- beginExercise();
-}
-function beginExercise(){
- abortAllMulTimers();
- abortAllDivTimers();
-
- width=String(BigInt(A)*BigInt(B)).length;
- partialRows=Array.from({length:A.length},()=>Array(width).fill(null));
- finalDigits=Array(width).fill(null);
- row=0;col=0;carry=0;sumColumn=0;sumCarry=0;
- phase="product";
- mulMistakes=0;mulStepsDone=0;mulCorrectCount=0;
- mulTotalQuestions=A.length*B.length+width;
- mulDifficulty=A.length*B.length;
- started=true;questionOpen=false;busy=false;
- waitingForZeros=false;
- exerciseStartTime=Date.now();
- mulSaveAttempted=false;
-
- $("startCard").style.display="none";
- $("rankingCard").style.display="none";
- $("divisionCard").style.display="none";
- $("divisionResultCard").style.display="none";
- $("resultCard").style.display="none";
- $("workCard").style.display="block";
- $("boardCard").style.display="block";
- $("saveStatus").textContent="";
- $("mulScoreBadge").textContent="";
-
- closeModal();
- showCurrentStep();
-}
-function updateMulProgress(){
- const p=Math.min(100,Math.round(mulStepsDone/Math.max(1,mulTotalQuestions)*100));
- $("progress").style.width=p+"%";
- $("percentText").textContent=fa(p)+"٪";
-}
-function scrollActiveIntoView(){
- requestAnimationFrame(()=>{
-  const active=$("board").querySelector(".active-cell, .sum-active");
-  if(!active)return;
-  const rect=active.getBoundingClientRect();
-  const safeBottom=window.innerHeight*0.72;
-  if(rect.bottom>safeBottom){
-   window.scrollBy({top:rect.bottom-safeBottom+25,behavior:"smooth"});
-  }
- });
-}
-function makeCell(value,cls="",carryValue=null,click=""){
- let html=`<div class="cell ${cls}" ${click}>${value===null||value===undefined?"":fa(value)}`;
- if(carryValue!==null&&carryValue>0){
-  html+=`<span class="carry-mark">${fa(carryValue)}</span>`;
- }
- return html+"</div>";
-}
-function makeRow(values,classes,activeIndex=-1,carryValue=null,click=""){
- let html=`<div class="digit-row" style="--cols:${width}">`;
- for(let i=0;i<width;i++){
-  const value=values[i]??null;
-  const cls=classes[i]||"empty";
-  if(i===activeIndex)html+=makeCell(value,cls,carryValue,click);
-  else html+=makeCell(value,cls);
- }
- return html+"</div>";
-}
-function renderBoard(){
- const aDigits=digitsFromRight(A);
- const bDigits=digitsFromRight(B);
- let html="";
-
- let values=Array(width).fill(null);
- let classes=Array(width).fill("empty");
- for(let c=0;c<B.length;c++){
-  const i=width-1-c;
-  values[i]=bDigits[c];
-  classes[i]="factor-cell";
- }
- const activeB=phase==="product"?width-1-col:-1;
- if(activeB>=0)classes[activeB]="factor-cell factor-active";
- html+=makeRow(values,classes);
-
- const signIndex=Math.max(0,width-A.length-1);
- html+=`<div class="sign-row" style="--cols:${width}">
-  <span style="grid-column:${signIndex+1}">×</span>
- </div>`;
-
- values=Array(width).fill(null);
- classes=Array(width).fill("empty");
- for(let c=0;c<A.length;c++){
-  const i=width-1-c;
-  values[i]=aDigits[c];
-  classes[i]="factor-cell";
- }
- const activeA=phase==="product"?width-1-row:-1;
- if(activeA>=0)classes[activeA]="factor-cell lower-active";
- html+=makeRow(values,classes);
-
- html+=`<div class="line-row" style="--cols:${width}"></div>`;
-
- for(let r=0;r<A.length;r++){
-  values=Array(width).fill(null);
-  classes=Array(width).fill("empty");
-  for(let c=0;c<width;c++){
-   values[c]=partialRows[r][width-1-c];
-   if(values[c]!==null){
-    const actualColumn=width-1-c;
-    classes[c]=(actualColumn<r&&values[c]===0)?"zero-shift":"partial-cell";
-   }
-  }
-  let activeIndex=-1,carryValue=null,click="";
-  if(phase==="product"&&r===row&&!waitingForZeros){
-   activeIndex=width-1-(row+col);
-   classes[activeIndex]="active-cell";
-   carryValue=carry>0?carry:null;
-   click='onclick="openProductQuestion()"';
-  }
-  html+=makeRow(values,classes,activeIndex,carryValue,click);
- }
-
- if(phase==="sum"||phase==="done"){
-  html+=`<div class="line-row" style="--cols:${width}"></div>`;
-  values=Array(width).fill(null);
-  classes=Array(width).fill("final-cell");
-  for(let c=0;c<width;c++)values[c]=finalDigits[width-1-c];
-  let sumActive=-1,sumCarryValue=null,sumClick="";
-  if(phase==="sum"){
-   sumActive=width-1-sumColumn;
-   classes[sumActive]="sum-active";
-   sumCarryValue=sumCarry>0?sumCarry:null;
-   sumClick='onclick="openSumQuestion()"';
-  }
-  html+=makeRow(values,classes,sumActive,sumCarryValue,sumClick);
- }
- $("board").innerHTML=html;
-}
-function showCurrentStep(){
- if(phase==="product"){
-  $("stepText").textContent="ضرب رقم "+fa(row+1)+" عامل اول از سمت راست";
-  $("instruction").textContent="رقم قرمز عامل دوم را در رقم زرد عامل اول ضرب کن. برای دیدن سؤال، خانه فعال را لمس کن.";
- }else if(phase==="sum"){
-  $("stepText").textContent="جمع حاصل‌های جزئی";
-  $("instruction").textContent="حالا حاصل‌های جزئی کامل شده‌اند. رقم‌های این ستون را جمع کن و خانه بنفش را لمس کن.";
- }else if(phase==="done"){
-  $("stepText").textContent="پایان تمرین";
-  $("instruction").textContent="ضرب با موفقیت کامل شد.";
- }
- updateMulProgress();
- renderBoard();
- scrollActiveIntoView();
-}
-function animateShiftZeros(){
- const token=exerciseToken;
- waitingForZeros=true;
- for(let c=0;c<row;c++)partialRows[row][c]=0;
- renderBoard();
- const board=$("board");
- const partialStart=4;
- const rowElement=board.children[partialStart+row];
- if(rowElement){
-  for(let c=0;c<row;c++){
-   const visualIndex=width-1-c;
-   const cell=rowElement.children[visualIndex];
-   if(cell){
-    cell.classList.add("zero-enter");
-    cell.style.animationDelay=(c*180)+"ms";
-   }
-  }
- }
- const pauseTime=950+Math.max(0,row-1)*180+500;
- setTimeout(()=>{
-  if(token!==exerciseToken)return;
-  waitingForZeros=false;busy=false;
-  showCurrentStep();
- },pauseTime);
-}
-function openProductQuestion(){
- if(!started||phase!=="product"||questionOpen||busy||waitingForZeros)return;
- const a=digitsFromRight(A)[row];
- const b=digitsFromRight(B)[col];
- expected=a*b+carry;
- currentQuestionType="product";
- $("modalTitle").textContent="مرحله ضرب";
- let expression=fa(b)+" × "+fa(a);
- if(carry>0){
-  expression+=" + "+`<span class="carry-expression">${fa(carry)}</span>`;
- }
- $("questionText").innerHTML=expression+" = ؟";
- $("questionHint").textContent=carry>0?"حاصل ضرب را با ذخیره بنفش جمع کن.":"حاصل ضرب را وارد کن.";
- openModal();
-}
-function openSumQuestion(){
- if(!started||phase!=="sum"||questionOpen||busy)return;
- let total=sumCarry;
- const parts=[];
- for(let r=0;r<A.length;r++){
-  const v=Number(partialRows[r][sumColumn]||0);
-  total+=v;
-  parts.push(fa(v));
- }
- if(sumCarry>0)parts.push(`<span class="carry-expression">${fa(sumCarry)}</span>`);
- expected=total;
- currentQuestionType="sum";
- $("modalTitle").textContent="جمع این ستون";
- $("questionText").innerHTML=parts.join(" + ")+" = ؟";
- $("questionHint").textContent=sumCarry>0?"ذخیره بنفش را هم در جمع این ستون حساب کن.":"مجموع رقم‌های این ستون را وارد کن.";
- openModal();
-}
-function checkMulAnswer(){
- if(!questionOpen||busy||divQuestionOpen)return;
- const raw=$("answerInput").value.trim();
- if(raw==="")return;
- const value=Number(faToEn(raw));
- if(!Number.isFinite(value))return;
- if(value!==expected){
-  mulMistakes++;
-  $("feedback").textContent="پاسخ درست نیست؛ دوباره تلاش کن.";
-  $("answerInput").value="";
-  return;
- }
- closeModal();
- busy=true;
- if(currentQuestionType==="product")writeProductDigit();
- else writeSumDigit();
-}
-function writeProductDigit(){
- const position=row+col;
- partialRows[row][position]=expected%10;
- carry=Math.floor(expected/10);
- mulStepsDone++;
- mulCorrectCount++;
- renderBoard();
- $("instruction").textContent="آفرین! رقم درست در خانه خودش قرار گرفت.";
- const token=exerciseToken;
- setTimeout(()=>{
-  if(token!==exerciseToken)return;
-  col++;
-  if(col>=B.length){
-   if(carry>0&&row+B.length<width){
-    partialRows[row][row+B.length]=carry;
-   }
-   carry=0;row++;col=0;
-   if(row>=A.length){
-    phase="sum";sumColumn=0;sumCarry=0;busy=false;
-    showCurrentStep();
-    return;
-   }
-   animateShiftZeros();
-   return;
-  }
-  busy=false;
-  showCurrentStep();
- },950);
-}
-function writeSumDigit(){
- finalDigits[sumColumn]=expected%10;
- sumCarry=Math.floor(expected/10);
- mulStepsDone++;
- mulCorrectCount++;
- renderBoard();
- $("instruction").textContent="آفرین! حاصل جمع این ستون ثبت شد.";
- const token=exerciseToken;
- setTimeout(()=>{
-  if(token!==exerciseToken)return;
-  sumColumn++;
-  if(sumColumn>=width){
-   finishExercise();
-   return;
-  }
-  busy=false;
-  showCurrentStep();
- },950);
-}
-
-/* ثبت نتیجه */
-async function sendResultToSheet(data,statusEl){
- statusEl.textContent="در حال ارسال نتیجه به شیت...";
- try{
-  const resp=await fetch(GOOGLE_SCRIPT_URL,{
-   method:"POST",
-   headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify(data)
-  });
-  const text=await resp.text();
-  let parsed=null;
-  try{parsed=JSON.parse(text);}catch(e){}
-  if(resp.ok && parsed && parsed.status==="success"){
-   statusEl.textContent="نتیجه با موفقیت در شیت ثبت شد.";
-  }else if(parsed && parsed.message){
-   statusEl.textContent="پاسخ شیت: "+parsed.message;
-  }else{
-   statusEl.textContent="ارسال انجام شد اما پاسخ قطعی از شیت دریافت نشد. لطفاً شیت را بررسی کن.";
-  }
- }catch(error){
-  statusEl.textContent="ارسال نتیجه با خطا مواجه شد. اتصال اینترنت یا تنظیمات Apps Script را بررسی کن.";
-  console.error("Google Sheets error:",error);
- }
-}
-
-function saveExerciseResult(){
- if(mulSaveAttempted)return;
- mulSaveAttempted=true;
- const duration=Math.max(1,Math.round((Date.now()-exerciseStartTime)/1000));
- const target=mulTargetTime(mulTotalQuestions);
- const score=calcScore(mulCorrectCount,mulTotalQuestions,target,duration);
- const weighted=calcWeightedScore(score,mulDifficulty);
- $("mulScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));
- const data={
-  name:studentName,
-  lesson:"ضرب",
-  total:mulTotalQuestions,
-  correct:mulCorrectCount,
-  errors:mulMistakes,
-  duration:duration,
-  target:target,
-  score:score,
-  difficulty:mulDifficulty,
-  weightedScore:weighted
- };
- sendResultToSheet(data,$("saveStatus"));
-}
-function finishExercise(){
- phase="done";busy=false;
- const result=String(BigInt(A)*BigInt(B));
- const resultDigits=digitsFromRight(result);
- for(let i=0;i<width;i++)finalDigits[i]=resultDigits[i]??0;
- renderBoard();
- updateMulProgress();
- $("stepText").textContent="تمرین کامل شد";
- $("instruction").textContent="تمام ستون‌ها را با موفقیت جمع کردی.";
- $("resultNumber").textContent=fa(result);
- $("resultMessage").textContent=mulMistakes===0?"بدون اشتباه حل کردی.":"تعداد پاسخ‌های نادرست: "+fa(mulMistakes);
- $("resultCard").style.display="block";
- saveExerciseResult();
- $("resultCard").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-/* =========================================================
-   بخش تقسیم چکشی
-   ========================================================= */
-function startDivisionExercise(){
- if(!getStudentName())return;
- abortAllMulTimers();
- generateDivisionNumbers();
- beginDivision();
-}
-function restartDivision(){
- if(!divDividend||!divDivisor){startDivisionExercise();return}
- beginDivision();
-}
-function newDivisionExercise(){
- if(!getStudentName())return;
- abortAllMulTimers();
- generateDivisionNumbers();
- beginDivision();
-}
-function generateDivisionNumbers(){
- const dividendDigits=3+Math.floor(Math.random()*5);
- const divisorDigits=1+Math.floor(Math.random()*3);
- const minD=10**(dividendDigits-1), maxD=10**dividendDigits-1;
- const minV=10**(divisorDigits-1), maxV=10**divisorDigits-1;
- let divisor=Math.floor(Math.random()*(maxV-minV+1))+minV;
- let dividend=Math.floor(Math.random()*(maxD-minD+1))+minD;
- if(dividend<divisor) dividend=divisor+Math.floor(Math.random()*90)+1;
- if(String(dividend).length>7) dividend=9999999;
- if(String(divisor).length>3) divisor=999;
- divDividend=String(dividend);
- divDivisor=String(divisor);
-}
-function updateDivProgress(){
- const answered=divCorrectCount+divMistakes;
- const total=Math.max(1,divTotalQuestions);
- const p=Math.min(100,Math.round((answered/total)*100));
- $("divProgress").style.width=p+"%";
- $("divPercentText").textContent=fa(p)+"٪";
-}
-function safeSleep(ms,token){
- return new Promise((resolve,reject)=>{
-  let settled=false;
-  const finish=()=>{if(settled)return;settled=true;unregister();};
-  const t=setTimeout(()=>{
-   if(settled)return;
-   if(token!==divRunToken){finish();reject(new Error("ABORT"));}
-   else{finish();resolve();}
-  },ms);
-  const cleanup=()=>{
-   if(settled)return;
-   clearTimeout(t);
-   finish();
-   reject(new Error("ABORT"));
-  };
-  const unregister=registerDivCleanup(cleanup);
- });
-}
-async function showDivNote(html,duration,token){
- const pop=$("divPopup");
- pop.innerHTML=html;
- pop.classList.add("show");
- await safeSleep(duration,token);
- pop.classList.remove("show");
- await safeSleep(180,token);
-}
-function askDivAutoInput(questionHtml,validator,token){
- return new Promise((resolve,reject)=>{
-  const pop=$("divPopup");
-  pop.innerHTML=`
-   <div>${questionHtml}</div>
-   <div style="margin-top:8px;display:flex;justify-content:center">
-    <input id="divAutoInp" type="number" inputmode="numeric"
-      style="width:95px;height:42px;border-radius:10px;border:2px solid #60a5fa;text-align:center;font-size:21px;font-family:Tahoma;color:#0f172a;outline:none" />
-   </div>
-   <div id="divAutoErr" style="color:#fca5a5;font-size:12px;min-height:16px;margin-top:4px"></div>
-  `;
-  pop.classList.add("show");
-  const inp=$("divAutoInp");
-  const err=$("divAutoErr");
-  inp.focus();
-  let timer=null;
-  const abortInt=setInterval(()=>{
-   if(token!==divRunToken){
-    clearInterval(abortInt);
-    clearTimeout(timer);
-    pop.classList.remove("show");
-    reject(new Error("ABORT"));
-   }
-  },180);
-  const attempt=()=>{
-   const raw=inp.value.trim();
-   if(raw==="")return;
-   const val=Number(faToEn(raw));
-   if(!Number.isFinite(val))return;
-   const res=validator(val);
-   if(res.ok){
-    clearInterval(abortInt);
-    clearTimeout(timer);
-    inp.blur();
-    try{document.activeElement && document.activeElement.blur();}catch(e){}
-    pop.classList.remove("show");
-    resolve(val);
-   }else{
-    divMistakes++;
-    updateDivProgress();
-    err.textContent=res.message;
-    inp.value="";
-    inp.focus();
-   }
-  };
-  inp.addEventListener("input",()=>{
-   clearTimeout(timer);
-   err.textContent="";
-   if(inp.value.trim()==="")return;
-   timer=setTimeout(attempt,1100);
-  });
-  inp.addEventListener("keydown",e=>{
-   if(e.key==="Enter"){
-    e.preventDefault();
-    clearTimeout(timer);
-    attempt();
-   }
-  });
- });
-}
-function waitForCellClick(targetId,token){
- return new Promise((resolve,reject)=>{
-  let checkInt=null;
-  let boundEl=null;
-  let settled=false;
-  const finish=(ok)=>{
-   if(settled)return;
-   settled=true;
-   clearInterval(abortInt);
-   if(checkInt)clearInterval(checkInt);
-   if(boundEl){boundEl.onclick=null;boundEl.ontouchstart=null;}
-   divCleanupSet.delete(cleanup);
-   if(ok)resolve();
-  };
-  const abortInt=setInterval(()=>{
-   if(token!==divRunToken){
-    finish(false);
-    reject(new Error("ABORT"));
-   }
-  },180);
-  const cleanup=()=>{
-   finish(false);
-   reject(new Error("ABORT"));
-  };
-  registerDivCleanup(cleanup);
-  const clickHandler=()=>{finish(true);};
-  const tryBind=()=>{
-   if(settled)return;
-   if(token!==divRunToken){finish(false);reject(new Error("ABORT"));return;}
-   const el=$(targetId);
-   if(el){
-    boundEl=el;
-    el.style.pointerEvents="auto";
-    el.onclick=clickHandler;
-    el.ontouchstart=(e)=>{e.preventDefault();clickHandler();};
-   }else{
-    checkInt=setTimeout(tryBind,60);
-   }
-  };
-  tryBind();
- });
-}
-function openSharedModalForDiv(title,questionHtml,hintHtml,expectedVal,token){
- return new Promise((resolve,reject)=>{
-  $("modalTitle").textContent=title;
-  $("questionText").innerHTML=questionHtml;
-  $("questionHint").textContent=hintHtml;
-  $("feedback").textContent="";
-  $("answerInput").value="";
-  $("modalBackdrop").classList.add("show");
-  divQuestionOpen=true;
-  divExpected=expectedVal;
-  divModalResolver=resolve;
-  divTotalQuestions++;
-  updateDivProgress();
-  setTimeout(()=>$("answerInput").focus(),320);
-  const abortInt=setInterval(()=>{
-   if(token!==divRunToken){
-    clearInterval(abortInt);
-    clearTimeout(answerTimer);
-    divQuestionOpen=false;
-    $("modalBackdrop").classList.remove("show");
-    reject(new Error("ABORT"));
-   }
-  },200);
-  divActiveAbortInt=abortInt;
- });
-}
-function checkDivModalAnswer(){
- if(!divQuestionOpen)return;
- const raw=$("answerInput").value.trim();
- if(raw==="")return;
- const val=Number(faToEn(raw));
- if(!Number.isFinite(val))return;
- if(val!==divExpected){
-  divMistakes++;
-  updateDivProgress();
-  $("feedback").textContent="پاسخ درست نیست؛ دوباره تلاش کن.";
-  $("answerInput").value="";
-  return;
- }
- clearInterval(divActiveAbortInt);
- clearTimeout(answerTimer);
- divQuestionOpen=false;
- $("answerInput").blur();
- $("modalBackdrop").classList.remove("show");
- divCorrectCount++;
- updateDivProgress();
- const r=divModalResolver;
- divModalResolver=null;
- if(r)r(val);
-}
-
-/* هندسه و رندر کانواس تقسیم */
-function computeCanvasGeometry(){
- const n=divDividend.length;
- const m=divDivisor.length;
- const dividendWidth=n*cellW+(n-1)*cellGap;
- const divisorWidth=m*cellW+(m-1)*cellGap;
- const leftPad=22;
- const rightPad=30;
- bracketX=leftPad+dividendWidth+14;
- canvasW=Math.max(660,bracketX+20+divisorWidth+rightPad);
-}
-function addDivCell(x,y,text,opts={}){
- const canvas=$("chakshiCanvas");
- const el=document.createElement("div");
- el.className="div-cell dyn "+(opts.cls||"");
- if(opts.id)el.id=opts.id;
- if(opts.borderColor)el.style.borderColor=opts.borderColor;
- el.style.left=x+"px";
- el.style.top=y+"px";
- el.textContent=text!==null&&text!==undefined?fa(text):"";
- if(opts.sticker){
-  const st=document.createElement("span");
-  st.className="carry-sticker";
-  st.textContent=fa(opts.sticker);
-  el.appendChild(st);
- }
- canvas.appendChild(el);
- return el;
-}
-function ensureCanvasHeight(yBottom){
- const canvas=$("chakshiCanvas");
- const need=Math.max(500,yBottom+24);
- if(need>parseFloat(canvas.style.height||0)){
-  canvas.style.height=need+"px";
-  const bracketV=canvas.querySelector(".chakshi-bracket-v");
-  if(bracketV){
-   const top=parseFloat(bracketV.style.top||44);
-   bracketV.style.height=(need-top-14)+"px";
-  }
-  resizeDivisionBoardToFit();
- }
-}
-function resizeDivisionBoardToFit(focusTargetId=null,focusZone=null){
- const wrap=$("divisionBoardWrap");
- const scaler=$("chakshiScaler");
- const canvas=$("chakshiCanvas");
- if(!canvas)return;
- const availW=wrap.clientWidth-10;
- const cw=parseFloat(canvas.style.width||canvasW);
- const ch=canvas.offsetHeight||500;
- let scale=1;
- if(availW<cw){
-  scale=Math.max(0.35,availW/cw);
- }else{
-  scale=Math.min(1.15,availW/cw);
- }
- if(focusTargetId || focusZone==="top"){
-  if(scale<1.08) scale=Math.min(1.12,scale*1.1);
- }else if(focusZone==="work"){
-  if(scale>0.85) scale=Math.max(0.78,scale*0.88);
- }
- scaler.style.transform=`scale(${scale})`;
- wrap.style.height=(ch*scale+12)+"px";
-
- if(focusTargetId){
-  const tEl=$(focusTargetId);
-  if(tEl) tEl.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});
- }else if(focusZone==="top"){
-  const topRect=canvas.getBoundingClientRect();
-  const scX=topRect.width/canvasW;
-  const scY=topRect.height/ch;
-  const zoneX=divLayout.divisorStartX*scX;
-  const zoneY=divLayout.divisorY*scY;
-  wrap.scrollTo({left:Math.max(0,zoneX-40),top:Math.max(0,zoneY-20),behavior:"smooth"});
- }else{
-  const active=canvas.querySelector(".div-clickable,.div-clickable-purple");
-  if(active) active.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});
- }
-}
-window.addEventListener("resize",()=>{
- if($("divisionCard").style.display!=="none"){
-  resizeDivisionBoardToFit();
- }
-});
-function layoutDivisionBase(){
- const n=divDividend.length;
- const m=divDivisor.length;
- computeCanvasGeometry();
- const canvas=$("chakshiCanvas");
- canvas.querySelectorAll(".dyn").forEach(e=>e.remove());
- canvas.style.width=canvasW+"px";
- canvas.style.minHeight="500px";
- canvas.style.height="500px";
- 
- let bv=canvas.querySelector(".chakshi-bracket-v");
- if(!bv){bv=document.createElement("div");bv.className="chakshi-bracket-v";canvas.appendChild(bv);}
- let bh=canvas.querySelector(".chakshi-bracket-h");
- if(!bh){bh=document.createElement("div");bh.className="chakshi-bracket-h";canvas.appendChild(bh);}
- 
- const leftPad=22;
- const startX=leftPad;
- const topRowY=54;
- const divisorStartX=bracketX+18;
- const divisorY=topRowY;
- const cellH=48;
- const bracketH_Y = divisorY + cellH + 12;
- bv.style.left=bracketX+"px";
- bv.style.top=(divisorY-10)+"px";
- bv.style.height="460px";
- bh.style.left=bracketX+"px";
- bh.style.top=bracketH_Y+"px";
- bh.style.width=Math.max(180, canvasW - bracketX - 24)+"px";
- 
- const dividendEls=[];
- for(let i=0;i<n;i++){
-  const x=startX+i*(cellW+cellGap);
-  const el=addDivCell(x,topRowY,divDividend[i],{id:"dv-dividend-"+i,borderColor:"#64748b"});
-  dividendEls.push(el);
- }
- 
- const divisorEls=[];
- for(let i=0;i<m;i++){
-  const x=divisorStartX+i*(cellW+cellGap);
-  const el=addDivCell(x,divisorY,divDivisor[i],{id:"dv-divisor-"+i,borderColor:"#f6b26b"});
-  divisorEls.push(el);
- }
- 
- divLayout={
-  bracketX,
-  dividendStartX:startX,
-  dividendY:topRowY,
-  dividendEls,
-  divisorStartX,
-  divisorY,
-  divisorEls,
-  quotientStartX:divisorStartX,
-  quotientY:bracketH_Y + 14,
-  quotientCells:[]
- };
- resizeDivisionBoardToFit();
-}
-function appendQuotientCell(digit){
- const qIdx=divLayout.quotientCells.length;
- const x=divLayout.quotientStartX+qIdx*(cellW+cellGap);
- const el=addDivCell(x,divLayout.quotientY,digit,{
-  id:"dv-quotient-"+qIdx,
-  cls:"hl-green",
-  borderColor:"#4ade80"
- });
- divLayout.quotientCells.push(el);
- return el;
-}
-function beginDivision(){
- abortAllDivTimers();
- clearTimeout(answerTimer);
- closeModal();
- divMistakes=0;
- divCorrectCount=0;
- divTotalQuestions=0;
- divStartTime=Date.now();
- divSaveAttempted=false;
- divDifficulty=divDividend.length + divDivisor.length;
-
- $("startCard").style.display="none";
- $("rankingCard").style.display="none";
- $("workCard").style.display="none";
- $("boardCard").style.display="none";
- $("resultCard").style.display="none";
- $("divisionResultCard").style.display="none";
- $("divisionCard").style.display="block";
- $("divisionSaveStatus").textContent="";
- $("divisionScoreBadge").textContent="";
-
- $("divStepText").textContent=`تقسیم ${fa(divDividend)} بر ${fa(divDivisor)}`;
- $("divPopup").classList.remove("show");
- updateDivProgress();
- layoutDivisionBase();
-
- window.scrollTo({top:0,behavior:"smooth"});
- $("divisionBoardWrap").scrollTop=0;
- $("divisionBoardWrap").scrollLeft=0;
-
- const token=divRunToken;
- runDivisionFlow(divDividend,divDivisor,token).catch(e=>{
-  if(e.message!=="ABORT")console.error(e);
- });
-}
-
-function resetWorkingRow(workRowEls,workingStr){
- if(!workRowEls||!workingStr)return;
- for(let i=0;i<workingStr.length;i++){
-  const el=workRowEls[i];
-  if(!el)continue;
-  el.textContent=fa(workingStr[i]);
-  el.classList.remove("borrow-old","borrow-new","two-digit");
- }
-}
-
-async function runDivisionFlow(dividendStr,divisorStr,token){
- const n=dividendStr.length;
- const m=divisorStr.length;
- const divisor=Number(divisorStr);
-
- await safeSleep(750,token);
- await showDivNote(
-  `چون مقسوم‌علیه ${fa(m)} رقم است، پس ما هم ${fa(m)} رقم از سمت چپ مقسوم جدا می‌کنیم.`,
-  1500,token);
-
- for(let i=0;i<m;i++) divLayout.dividendEls[i].classList.add("hl-blue");
- await safeSleep(1200,token);
-
- let activeLen=m;
- let prefixStr=dividendStr.slice(0,activeLen);
- let prefixNum=Number(prefixStr);
-
- if(prefixNum<divisor){
-  await showDivNote(
-   `چون در ${fa(prefixStr)} نمی‌توانیم دسته‌ی ${fa(divisor)}تایی درست کنیم، پس یک رقم دیگر هم جدا می‌کنیم.`,
-   1600,token);
-  divLayout.dividendEls[m].classList.add("hl-blue");
-  await safeSleep(1100,token);
-  activeLen=m+1;
-  prefixStr=dividendStr.slice(0,activeLen);
-  prefixNum=Number(prefixStr);
- }
-
- const workBaseX=divLayout.dividendStartX;
- let processedIdx=activeLen-1;
- let currentWorkingStr=prefixStr;
- let currentWorkingNum=prefixNum;
-
- let firstStep=true;
- let workRowEls=divLayout.dividendEls.slice(0,activeLen);
- let workY=126;
- let subResEls=[];
-
- while(true){
-  if(token!==divRunToken)throw new Error("ABORT");
-
-  const tempQEl=addDivCell(
-   divLayout.quotientStartX+divLayout.quotientCells.length*(cellW+cellGap),
-   divLayout.quotientY,
-   "",
-   {cls:"div-clickable",id:"dv-click-start"}
-  );
-  resizeDivisionBoardToFit("dv-click-start","top");
-
-  $("divStepText").textContent="روی خانه چشمک‌زن خارج قسمت کلیک کن";
-  await waitForCellClick("dv-click-start",token);
-  tempQEl.remove();
-
-  let qDigit=await askDivAutoInput(
-   `در ${fa(currentWorkingNum)} چند بسته‌ی ${fa(divisor)}تایی می‌توان ساخت؟`,
-   val=>{
-    if(!Number.isInteger(val)||val<0) return {ok:false,message:"عدد باید صحیح و نامنفی باشد."};
-    if(val>9) return {ok:false,message:"فقط یک رقم می‌تواند در خارج قسمت قرار بگیرد."};
-    if(val===0 && currentWorkingNum>=divisor)
-      return {ok:false,message:`چون ${fa(currentWorkingNum)} از ${fa(divisor)} کمتر نیست، صفر نمی‌تواند در خارج قسمت باشد.`};
-    return {ok:true};
-   },token);
-
-  divTotalQuestions++;
-  const correctQ=Math.floor(currentWorkingNum/divisor);
-  if(qDigit===correctQ) divCorrectCount++;
-  updateDivProgress();
-
-  const qEl=appendQuotientCell(qDigit);
-  await safeSleep(650,token);
-
-  if(qDigit===0){
-   await showDivNote(
-    `چون جواب ضرب‌های صفر تأثیری در جواب ندارند، ضرب و تفریق انجام نمی‌دهیم و رقم جدیدی به باقی‌مانده اضافه می‌کنیم.`,
-    1600,token);
-
-   if(processedIdx+1<n){
-    processedIdx++;
-    subResEls.forEach(e=>e.remove());
-    subResEls=[];
-    if(!firstStep){
-     workRowEls.forEach(e=>e.remove());
-    }
-    await animateBringDownDiv(dividendStr,processedIdx,workBaseX,workY-50,token);
-    currentWorkingStr+=dividendStr[processedIdx];
-    currentWorkingNum=Number(currentWorkingStr);
-    const len=currentWorkingStr.length;
-    const startCol=processedIdx-len+1;
-    workRowEls=[];
-    for(let i=0;i<len;i++){
-     const col=startCol+i;
-     const x=workBaseX+col*(cellW+cellGap);
-     const el=addDivCell(x,workY,currentWorkingStr[i],{cls:"hl-purple-border"});
-     workRowEls.push(el);
-    }
-    firstStep=false;
-    workY+=64;
-    ensureCanvasHeight(workY+50);
-    continue;
-   }else{
-    await finishDivision(dividendStr,divisorStr,getQuotientStr(),currentWorkingNum,token);
-    return;
-   }
-  }
-
-  const prodY=workY;
-  const multRes=await runMultiplicationExact(
-   divisorStr,qDigit,currentWorkingStr,processedIdx,workBaseX,prodY,qEl,token);
-  const product=multRes.product;
-  const prodStr=String(product);
-
-  if(product>currentWorkingNum || prodStr.length>currentWorkingStr.length){
-   await showDivNote(
-    `چون نمی‌توان از ${fa(currentWorkingNum)} ،${fa(product)} تا کم کرد پس عددی که در خارج قسمت انتخاب کردیم زیاد بوده است.`,
-    3200,token);
-   multRes.elList.forEach(e=>e.remove());
-   qEl.remove();
-   divLayout.quotientCells.pop();
-   if(qDigit===correctQ) divCorrectCount--;
-   divMistakes++;
-   updateDivProgress();
-   await safeSleep(650,token);
-   continue;
-  }
-
-  const diffStr=String(currentWorkingNum-product);
-  const diffNum=Number(diffStr);
-
-  const subRes=await runSubtractionExact(
-   currentWorkingStr,prodStr,diffStr,workRowEls,processedIdx,workBaseX,prodY,token);
-  subResEls=subRes.elList;
-
-  if(diffNum>=divisor){
-   await showDivNote(
-    `چون جواب تفریق یعنی ${fa(diffNum)} از مقسوم‌علیه یعنی ${fa(divisor)} کمتر نیست، ${fa(qDigit)} در خارج قسمت کمتر از حد لازم است.`,
-    3200,token);
-   resetWorkingRow(workRowEls,currentWorkingStr);
-   multRes.elList.forEach(e=>e.remove());
-   subResEls.forEach(e=>e.remove());
-   subResEls=[];
-   qEl.remove();
-   divLayout.quotientCells.pop();
-   if(qDigit===correctQ) divCorrectCount--;
-   divMistakes++;
-   updateDivProgress();
-   await safeSleep(650,token);
-   continue;
-  }
-
-  if(processedIdx+1<n){
-   processedIdx++;
-   const resY=prodY+68;
-   await animateBringDownDiv(dividendStr,processedIdx,workBaseX,resY,token);
-
-   subResEls.forEach(e=>e.remove());
-   subResEls=[];
-
-   currentWorkingStr=diffStr+dividendStr[processedIdx];
-   currentWorkingNum=Number(currentWorkingStr);
-
-   const newWorkY=resY;
-   const len=currentWorkingStr.length;
-   const startCol=processedIdx-len+1;
-   workRowEls=[];
-   for(let i=0;i<len;i++){
-    const col=startCol+i;
-    const x=workBaseX+col*(cellW+cellGap);
-    const el=addDivCell(x,newWorkY,currentWorkingStr[i],{cls:"hl-purple-border"});
-    workRowEls.push(el);
-   }
-   ensureCanvasHeight(newWorkY+56);
-   firstStep=false;
-   workY=newWorkY+64;
-   await safeSleep(800,token);
-  }else{
-   await finishDivision(dividendStr,divisorStr,getQuotientStr(),diffNum,token);
-   return;
-  }
- }
-}
-
-function getQuotientStr(){
- const map={"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
- return divLayout.quotientCells.map(e=>{
-  const t=(e.textContent||"").trim().replace(/[^۰-۹0-9]/g,"");
-  return map[t]??t;
- }).join("");
-}
-
-async function runMultiplicationExact(divisorStr,qDigit,currentWorkingStr,processedIdx,workBaseX,prodY,qEl,token){
- const m=divisorStr.length;
- const len=currentWorkingStr.length;
- const startCol=processedIdx-len+1;
-
- const exactProduct=qDigit*Number(divisorStr);
-
- const elList=[];
- let carry=0;
- const animatedEls=[];
-
- for(let j=m-1;j>=0;j--){
-  if(token!==divRunToken)throw new Error("ABORT");
-  divLayout.divisorEls[j].classList.add("mul-active-yellow");
-  if(qEl) qEl.classList.add("mul-active-green");
-  await safeSleep(500,token);
-
-  const dv=Number(divisorStr[j]);
-  const correct=qDigit*dv+carry;
-  let expr=`${fa(qDigit)} × ${fa(dv)}`;
-  if(carry>0) expr+=` + <span class="carry-expression">${fa(carry)}</span>`;
-  expr+=" = ؟";
-
-  await zoomToQuotientDivisor(qEl,divLayout.divisorEls[j],token);
-
-  const colFromRight=m-1-j;
-  const targetCol=processedIdx-colFromRight;
-  const targetX=workBaseX+targetCol*(cellW+cellGap);
-
-  const clickEl=addDivCell(targetX,prodY,"",{cls:"div-clickable",id:"dv-mul-click"});
-  resizeDivisionBoardToFit("dv-mul-click");
-  $("divStepText").textContent="روی خانه چشمک‌زن ضرب کلیک کن";
-  await waitForCellClick("dv-mul-click",token);
-  clickEl.remove();
-
-  await openSharedModalForDiv(
-   "مرحله ضرب در تقسیم",
-   expr,
-   carry>0?"حاصل ضرب را با ذخیره بنفش جمع کن.":"حاصل ضرب را وارد کن.",
-   correct,token);
-
-  divLayout.divisorEls[j].classList.remove("mul-active-yellow");
-
-  const ones=correct%10;
-  const newCarry=Math.floor(correct/10);
-
-  const el=addDivCell(targetX,prodY,ones,{
-   cls:"hl-yellow",
-   sticker:newCarry>0?newCarry:null
-  });
-  elList.push(el);
-  animatedEls.push(el);
-  await safeSleep(700,token);
-
-  if(newCarry>0){
-   animatedEls.slice(0,-1).forEach(e=>{
-    const st=e.querySelector(".carry-sticker");
-    if(st)st.remove();
-   });
-  }
-  carry=newCarry;
- }
-
- if(qEl) qEl.classList.remove("mul-active-green");
-
- if(carry>0){
-  const targetCol=processedIdx-m;
-  const targetX=workBaseX+targetCol*(cellW+cellGap);
-  const el=addDivCell(targetX,prodY,carry,{cls:"hl-yellow"});
-  elList.push(el);
-  await safeSleep(650,token);
- }
-
- animatedEls.forEach(e=>{
-  const st=e.querySelector(".carry-sticker");
-  if(st)st.remove();
- });
-
- const lineEl=document.createElement("div");
- lineEl.className="dyn div-sub-line";
- lineEl.style.left=(workBaseX+startCol*(cellW+cellGap)-4)+"px";
- lineEl.style.top=(prodY+54)+"px";
- lineEl.style.width=(len*(cellW+cellGap)+4)+"px";
- $("chakshiCanvas").appendChild(lineEl);
- elList.push(lineEl);
-
- ensureCanvasHeight(prodY+66);
- await safeSleep(600,token);
-
- return {product:exactProduct,prodStr:String(exactProduct),elList};
-}
-
-async function zoomToQuotientDivisor(qEl,dvEl,token){
- const wrap=$("divisionBoardWrap");
- const scaler=$("chakshiScaler");
- const canvas=$("chakshiCanvas");
- if(!qEl||!dvEl||!wrap||!scaler)return;
-
- const availW=wrap.clientWidth-10;
- const cw=parseFloat(canvas.style.width||canvasW);
- const baseScale = availW<cw ? Math.max(0.35,availW/cw) : Math.min(1.15,availW/cw);
-
- scaler.style.transform=`scale(${Math.min(1.12,baseScale*1.15)})`;
- const canvasRect=canvas.getBoundingClientRect();
- const qRect=qEl.getBoundingClientRect();
- const dRect=dvEl.getBoundingClientRect();
- const midLeft=((qRect.left+dRect.left)/2)-canvasRect.left;
- const midTop=((qRect.top+dRect.top)/2)-canvasRect.top;
- wrap.scrollTo({
-  left:Math.max(0,midLeft-80),
-  top:Math.max(0,midTop-60),
-  behavior:"smooth"
- });
-
- await safeSleep(950,token);
-
- scaler.style.transform=`scale(${baseScale})`;
- await safeSleep(300,token);
-}
-
-function simulateBorrowSteps(workingStr,prodStr){
- const len=workingStr.length;
- const top=workingStr.split("").map(Number);
- const bot=prodStr.padStart(len,"0").split("").map(Number);
- const steps=[];
- for(let i=len-1;i>=0;i--){
-  let topVal=top[i];
-  const botVal=bot[i];
-  const chain=[];
-  if(topVal<botVal){
-   let k=i-1;
-   while(k>=0&&top[k]===0){
-    top[k]=9;
-    chain.push({idx:k,newVal:9});
+</head>  
+<body>  
+<div class="container">  <header class="header">  
+ <h1>✖️ ضرب و تقسیم</h1>  
+ <p>آموزش مرحله‌ای عملیات ریاضی</p>  
+</header>  <!-- صفحه اول -->  <section class="card start-card" id="startCard">  
+ <h2>انتخاب بخش تمرین</h2>  
+ <p>نام دانش‌آموز را انتخاب کن، سپس بخش ضرب یا تقسیم چکشی را انتخاب کن.</p>  
+ <select class="student-input" id="studentName">  
+  <option value="">انتخاب نام</option>  
+ </select>  
+ <div id="customNameWrap" style="display:none;margin:0 auto 12px;max-width:330px;text-align:right">  
+  <label for="customNameInput" style="display:block;font-size:12px;color:#b9c9d9;margin-bottom:6px">نام دلخواه (فقط اعداد، علائم نگارشی و ایموجی):</label>  
+  <input class="student-input" id="customNameInput" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۲۳ 😊 !" style="margin:0">  
+ </div>  
+ <div class="name-error" id="nameError"></div>  
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">  
+  <button class="primary" onclick="newExercise()">شروع تمرین ضرب</button>  
+  <button class="primary" style="background:linear-gradient(135deg,#22c55e,#15803d)" onclick="startDivisionExercise()">شروع تمرین تقسیم چکشی</button>  
+  <button class="secondary" onclick="showRankings()">🏆 رتبه‌ها</button>  
+ </div>  
+</section>  <!-- کارت رتبه‌ها -->  <section class="card" id="rankingCard" style="display:none">  
+ <h3 class="module-title">🏆 رتبه‌های برتر</h3>  
+ <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">  
+  <div style="flex:1;min-width:260px">  
+   <h4 style="text-align:center;color:#93c5fd;margin:6px 0">پنج نفر برتر ضرب</h4>  
+   <div id="mulRankingList" style="font-size:13px;line-height:2">در حال دریافت...</div>  
+  </div>  
+  <div style="flex:1;min-width:260px">  
+   <h4 style="text-align:center;color:#86efac;margin:6px 0">پنج نفر برتر تقسیم</h4>  
+   <div id="divRankingList" style="font-size:13px;line-height:2">در حال دریافت...</div>  
+  </div>  
+ </div>  
+ <div class="small-label">ملاک رتبه: میانگین ۵ امتیاز وزنی آخر هر فرد (حداقل ۵ تمرین کامل). امتیاز وزنی = امتیاز خام × ضریب سختی (همیشه ≥ ۱). فرمول امتیاز خام: ۷۰×(درست/کل) + ۳۰×min(۱، زمان هدف/زمان واقعی)</div>  
+ <div class="controls">  
+  <button class="secondary" onclick="goToHomeMenu()">🏠 صفحه اول</button>  
+ </div>  
+</section>  <!-- بخش تقسیم چکشی -->  <section class="card" id="divisionCard" style="display:none">  
+ <h3 class="module-title">➗ بخش تقسیم چکشی</h3>   <div class="topline">  
+  <span class="status" id="divStepText">آماده‌سازی تقسیم</span>  
+  <span class="status" id="divPercentText">۰٪</span>  
+ </div>  
+ <div class="progress-wrap"><div class="progress" id="divProgress"></div></div>   <div class="controls" style="margin-top:12px">  
+  <button class="secondary" onclick="restartDivision()">↻ شروع مجدد</button>  
+  <button class="primary" onclick="newDivisionExercise()">✚ تقسیم جدید</button>  
+  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>  
+ </div>   <div class="div-float-popup" id="divPopup"></div>   <div class="division-board-wrap" id="divisionBoardWrap">  
+  <div class="chakshi-scaler" id="chakshiScaler">  
+   <div class="chakshi-canvas" id="chakshiCanvas"></div>  
+  </div>  
+ </div>   <div class="division-legend">  
+  <span><i class="dot blue"></i> رقم‌های انتخاب‌شده مقسوم</span>  
+  <span><i class="dot yellow"></i> رقم فعال مقسوم‌علیه / ضرب و تفریق</span>  
+  <span><i class="dot green"></i> خارج قسمت</span>  
+  <span><i class="dot purple"></i> ذخیره</span>  
+ </div>  
+ <div class="small-label">برای شروع هر مرحله، ابتدا روی خانه چشمک‌زن کلیک کن.</div>  
+</section>  <!-- کارت پایان تقسیم -->  <section class="card result" id="divisionResultCard" style="display:none">  
+ <h2>🎉 آفرین! تقسیم تمام شد.</h2>  
+ <div>خارج قسمت و باقی‌مانده:</div>  
+ <div class="result-number" id="divisionResultNumber"></div>  
+ <p id="divisionResultMessage"></p>  
+ <div class="score-badge" id="divisionScoreBadge"></div>  
+ <div class="save-status" id="divisionSaveStatus"></div>  
+ <div class="controls">  
+  <button class="secondary" onclick="restartDivision()">↻ شروع مجدد</button>  
+  <button class="primary" onclick="newDivisionExercise()">✚ تقسیم جدید</button>  
+  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>  
+ </div>  
+</section>  <!-- بخش ضرب -->  <section class="card" id="workCard" style="display:none">  
+ <div class="topline">  
+  <span class="status" id="stepText">مرحله آماده‌سازی</span>  
+  <span class="status" id="percentText">۰٪</span>  
+ </div>  
+ <div class="progress-wrap"><div class="progress" id="progress"></div></div>  
+ <div class="controls">  
+  <button class="secondary" onclick="restartExercise()">↻ شروع مجدد</button>  
+  <button class="primary" onclick="newExercise()">✚ ضرب جدید</button>  
+  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>  
+ </div>  
+</section>  <section class="card board-card" id="boardCard" style="display:none">  
+ <h3 class="board-title">ضرب</h3>  
+ <p class="instruction" id="instruction"></p>  
+ <div class="board-scroll"><div class="board" id="board"></div></div>  
+ <div class="legend">  
+  <span><i class="dot red"></i> رقم فعال عامل دوم</span>  
+  <span><i class="dot yellow"></i> رقم فعال عامل اول</span>  
+  <span><i class="dot purple"></i> ذخیره</span>  
+  <span><i class="dot green"></i> صفر جابه‌جایی</span>  
+ </div>  
+ <div class="small-label">برای پاسخ به هر سؤال، خانه فعال را لمس کن.</div>  
+</section>  <section class="card result" id="resultCard" style="display:none">  
+ <h2>🎉 آفرین! تمرین تمام شد.</h2>  
+ <div>حاصل نهایی ضرب:</div>  
+ <div class="result-number" id="resultNumber"></div>  
+ <p id="resultMessage"></p>  
+ <div class="score-badge" id="mulScoreBadge"></div>  
+ <div class="save-status" id="saveStatus"></div>  
+ <div class="controls">  
+  <button class="secondary" onclick="restartExercise()">↻ شروع مجدد</button>  
+  <button class="primary" onclick="newExercise()">✚ ضرب جدید</button>  
+  <button class="menu-btn" onclick="goToHomeMenu()">🏠 صفحه اول</button>  
+ </div>  
+</section>  </div>  <!-- مودال مشترک -->  <div class="modal-backdrop" id="modalBackdrop">  
+ <div class="modal">  
+  <h3 id="modalTitle">سؤال</h3>  
+  <div class="question" id="questionText"></div>  
+  <p class="hint" id="questionHint"></p>  
+  <input class="answer-input" id="answerInput" type="number" inputmode="numeric" autocomplete="off" placeholder="پاسخ">  
+  <div class="feedback" id="feedback"></div>  
+ </div>  
+</div>  <script>  
+const GOOGLE_SCRIPT_URL =  
+ "https://script.google.com/macros/s/AKfycbyeM1-qKLyaPmIWbIpD4QvpnJ1XJE1byqdFngLbOiLqcTfokdp1PIqYJcdBLTY-xuc8Iw/exec";  
+  
+const STUDENTS = ["سارینا","آیسن","بنیامین","مهیار","ساغر","سینا","امیر رضا","دنیا","علیرضا","آرام","سید محمد حسن","نازنین زهرا"];  
+  
+const $=id=>document.getElementById(id);  
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);  
+const faToEn=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));  
+const digitsFromRight=s=>s.split("").reverse().map(Number);  
+  
+/* پر کردن لیست دانش‌آموزان */  
+(function initStudentSelect(){  
+ const arr=STUDENTS.slice().sort(()=>Math.random()-0.5);  
+ const sel=$("studentName");  
+ sel.innerHTML="";  
+ const placeholder=document.createElement("option");  
+ placeholder.value="";  
+ placeholder.textContent="انتخاب نام";  
+ placeholder.disabled=true;  
+ placeholder.selected=true;  
+ sel.appendChild(placeholder);  
+  
+ const optCustom=document.createElement("option");  
+ optCustom.value="__custom__";  
+ optCustom.textContent="وارد کردن نام";  
+ sel.appendChild(optCustom);  
+  
+ arr.forEach(name=>{  
+  const opt=document.createElement("option");  
+  opt.value=name;  
+  opt.textContent=name;  
+  sel.appendChild(opt);  
+ });  
+})();  
+  
+$("studentName").addEventListener("change",()=>{  
+ const customWrap=$("customNameWrap");  
+ const customInput=$("customNameInput");  
+ if($("studentName").value==="__custom__"){  
+  customWrap.style.display="block";  
+  setTimeout(()=>{ customInput.focus(); },80);  
+ }else{  
+  customWrap.style.display="none";  
+  customInput.value="";  
+ }  
+});  
+  
+$("customNameInput").addEventListener("input",()=>{  
+ const val=$("customNameInput").value;  
+ const cleaned=val.replace(/[A-Za-z\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g,"");  
+ if(cleaned!==val){ $("customNameInput").value=cleaned; }  
+});  
+  
+/* وضعیت مشترک */  
+let studentName="";  
+let answerTimer=null;  
+let exerciseToken=0;  
+let divRunToken=0;  
+let divQuestionOpen=false;  
+let questionOpen=false;  
+let divExpected=0;  
+let divModalResolver=null;  
+let divActiveAbortInt=null;  
+const divCleanupSet=new Set();  
+  
+/* وضعیت ضرب */  
+let A="",B="",width=0;  
+let partialRows=[],finalDigits=[];  
+let phase="idle",row=0,col=0,carry=0;  
+let sumColumn=0,sumCarry=0,expected=0;  
+let started=false,busy=false;  
+let waitingForZeros=false;  
+let mulMistakes=0,mulStepsDone=0,mulTotalQuestions=0,mulCorrectCount=0;  
+let currentQuestionType="";  
+let exerciseStartTime=0;  
+let mulSaveAttempted=false;  
+let mulDifficulty=0;  
+  
+/* وضعیت تقسیم */  
+let divDividend="",divDivisor="";  
+let divMistakes=0,divCorrectCount=0,divTotalQuestions=0;  
+let divStartTime=0,divSaveAttempted=false;  
+let canvasW=720,bracketX=370,cellW=40,cellGap=6;  
+let divLayout={};  
+let divDifficulty=0;  
+  
+/* ========== ابزارهای مشترک ========== */  
+function registerDivCleanup(fn){  
+ divCleanupSet.add(fn);  
+ return ()=>divCleanupSet.delete(fn);  
+}  
+function abortAllDivTimers(){  
+ divRunToken++;  
+ divCleanupSet.forEach(fn=>{try{fn();}catch(e){}});  
+ divCleanupSet.clear();  
+ if(divActiveAbortInt){clearInterval(divActiveAbortInt);divActiveAbortInt=null;}  
+ closeModal();  
+ divQuestionOpen=false;  
+}  
+function abortAllMulTimers(){  
+ exerciseToken++;  
+ clearTimeout(answerTimer);  
+}  
+function goToHomeMenu(){  
+ abortAllMulTimers();  
+ abortAllDivTimers();  
+ closeModal();  
+ $("divPopup").classList.remove("show");  
+ $("rankingCard").style.display="none";  
+ $("startCard").style.display="block";  
+ $("divisionCard").style.display="none";  
+ $("divisionResultCard").style.display="none";  
+ $("workCard").style.display="none";  
+ $("boardCard").style.display="none";  
+ $("resultCard").style.display="none";  
+ window.scrollTo({top:0,behavior:"smooth"});  
+}  
+function getStudentName(){  
+ const selVal=$("studentName").value;  
+ if(!selVal){  
+  $("nameError").textContent="ابتدا نام دانش‌آموز را انتخاب کن.";  
+  $("studentName").focus();  
+  return null;  
+ }  
+ if(selVal==="__custom__"){  
+  const custom=$("customNameInput").value.trim();  
+  if(!custom){  
+   $("nameError").textContent="لطفاً نام مورد نظر را وارد کن.";  
+   $("customNameInput").focus();  
+   return null;  
+  }  
+  studentName=custom;  
+  $("nameError").textContent="";  
+  return custom;  
+ }  
+ studentName=selVal;  
+ $("nameError").textContent="";  
+ return selVal;  
+}  
+  
+/* ========== محاسبه امتیاز خام ========== */  
+function calcScore(correct,total,targetTime,actualTime){  
+ const acc = total>0 ? correct/total : 0;  
+ const safeActual = Math.max(1, actualTime);  
+ const timePart = Math.min(1, targetTime / safeActual);  
+ const score = 70*acc + 30*timePart;  
+ return Math.max(0, Math.round(score*10)/10);  
+}  
+  
+/* ========== ضریب سختی (همیشه ≥ ۱) ==========  
+   difficultyFactor = 1 + 0.05 * (difficulty / 10)  
+*/  
+const DIFFICULTY_REF = 10;  
+const DIFFICULTY_BETA = 0.05;  
+function difficultyFactor(difficulty){  
+ return 1 + DIFFICULTY_BETA * (difficulty / DIFFICULTY_REF);  
+}  
+function calcWeightedScore(score,difficulty){  
+ return Math.round(score * difficultyFactor(difficulty) * 10) / 10;  
+}  
+  
+/* زمان هدف */  
+function mulTargetTime(totalSteps){ return Math.max(30, totalSteps*4); }  
+function divTargetTime(totalQ){ return Math.max(40, totalQ*6); }  
+  
+/* ========== رتبه‌ها ========== */  
+async function showRankings(){  
+ $("startCard").style.display="none";  
+ $("rankingCard").style.display="block";  
+ $("mulRankingList").innerHTML="در حال دریافت...";  
+ $("divRankingList").innerHTML="در حال دریافت...";  
+  
+ try{  
+  const resp=await fetch(GOOGLE_SCRIPT_URL+"?action=rankings",{method:"GET"});  
+  const data=await resp.json();  
+  if(!data || !data.status || data.status!=="success"){  
+   throw new Error("پاسخ نامعتبر");  
+  }  
+  renderRankList("mulRankingList",data.mulTop5||[]);  
+  renderRankList("divRankingList",data.divTop5||[]);  
+ }catch(err){  
+  $("mulRankingList").innerHTML="دریافت رتبه‌ها ممکن نشد (نیاز به doGet در Apps Script و اینترنت).";  
+  $("divRankingList").innerHTML="دریافت رتبه‌ها ممکن نشد.";  
+  console.error(err);  
+ }  
+}  
+  
+function renderRankList(elId,list){  
+ const el=$(elId);  
+ if(!list.length){  
+  el.innerHTML="هنوز کسی حداقل ۵ تمرین کامل ثبت نکرده است.";  
+  return;  
+ }  
+ let html="";  
+ list.forEach((item,idx)=>{  
+  html+=`<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.05);padding:6px 10px;border-radius:10px;margin-bottom:6px">  
+   <span>${idx+1}. ${item.name}</span>  
+   <span>میانگین وزنی ۵ تمرین آخر: ${fa(item.avgScore.toFixed(1))} (${fa(item.count)} تمرین)</span>  
+  </div>`;  
+ });  
+ el.innerHTML=html;  
+}  
+  
+/* ========== مودال مشترک ========== */  
+function openModal(){  
+ questionOpen=true;  
+ $("feedback").textContent="";  
+ $("answerInput").value="";  
+ $("modalBackdrop").classList.add("show");  
+ setTimeout(()=>$("answerInput").focus(),320);  
+}  
+function closeModal(){  
+ questionOpen=false;  
+ divQuestionOpen=false;  
+ clearTimeout(answerTimer);  
+ $("answerInput").blur();  
+ $("modalBackdrop").classList.remove("show");  
+}  
+$("answerInput").addEventListener("input",()=>{  
+ clearTimeout(answerTimer);  
+ const raw=$("answerInput").value.trim();  
+ if(raw==="")return;  
+ answerTimer=setTimeout(()=>{  
+  if(divQuestionOpen)checkDivModalAnswer();  
+  else checkMulAnswer();  
+ },1000);  
+});  
+$("answerInput").addEventListener("keydown",e=>{  
+ if(e.key==="Enter"){  
+  e.preventDefault();  
+  clearTimeout(answerTimer);  
+  if(divQuestionOpen)checkDivModalAnswer();  
+  else checkMulAnswer();  
+ }  
+});  
+  
+/* =========================================================  
+   بخش ضرب  
+   ========================================================= */  
+function randomNumber(){  
+ const len=2+Math.floor(Math.random()*3);  
+ const min=10**(len-1),max=10**len-1;  
+ return String(Math.floor(Math.random()*(max-min+1))+min);  
+}  
+function newExercise(){  
+ if(!getStudentName())return;  
+ A=randomNumber();  
+ B=randomNumber();  
+ beginExercise();  
+}  
+function restartExercise(){  
+ if(!A||!B){newExercise();return}  
+ beginExercise();  
+}  
+function beginExercise(){  
+ abortAllMulTimers();  
+ abortAllDivTimers();  
+  
+ width=String(BigInt(A)*BigInt(B)).length;  
+ partialRows=Array.from({length:A.length},()=>Array(width).fill(null));  
+ finalDigits=Array(width).fill(null);  
+ row=0;col=0;carry=0;sumColumn=0;sumCarry=0;  
+ phase="product";  
+ mulMistakes=0;mulStepsDone=0;mulCorrectCount=0;  
+ mulTotalQuestions=A.length*B.length+width;  
+ mulDifficulty=A.length*B.length;  
+ started=true;questionOpen=false;busy=false;  
+ waitingForZeros=false;  
+ exerciseStartTime=Date.now();  
+ mulSaveAttempted=false;  
+  
+ $("startCard").style.display="none";  
+ $("rankingCard").style.display="none";  
+ $("divisionCard").style.display="none";  
+ $("divisionResultCard").style.display="none";  
+ $("resultCard").style.display="none";  
+ $("workCard").style.display="block";  
+ $("boardCard").style.display="block";  
+ $("saveStatus").textContent="";  
+ $("mulScoreBadge").textContent="";  
+  
+ closeModal();  
+ showCurrentStep();  
+}  
+function updateMulProgress(){  
+ const p=Math.min(100,Math.round(mulStepsDone/Math.max(1,mulTotalQuestions)*100));  
+ $("progress").style.width=p+"%";  
+ $("percentText").textContent=fa(p)+"٪";  
+}  
+function scrollActiveIntoView(){  
+ requestAnimationFrame(()=>{  
+  const active=$("board").querySelector(".active-cell, .sum-active");  
+  if(!active)return;  
+  const rect=active.getBoundingClientRect();  
+  const safeBottom=window.innerHeight*0.72;  
+  if(rect.bottom>safeBottom){  
+   window.scrollBy({top:rect.bottom-safeBottom+25,behavior:"smooth"});  
+  }  
+ });  
+}  
+function makeCell(value,cls="",carryValue=null,click=""){  
+ let html=`<div class="cell ${cls}" ${click}>${value===null||value===undefined?"":fa(value)}`;  
+ if(carryValue!==null&&carryValue>0){  
+  html+=`<span class="carry-mark">${fa(carryValue)}</span>`;  
+ }  
+ return html+"</div>";  
+}  
+function makeRow(values,classes,activeIndex=-1,carryValue=null,click=""){  
+ let html=`<div class="digit-row" style="--cols:${width}">`;  
+ for(let i=0;i<width;i++){  
+  const value=values[i]??null;  
+  const cls=classes[i]||"empty";  
+  if(i===activeIndex)html+=makeCell(value,cls,carryValue,click);  
+  else html+=makeCell(value,cls);  
+ }  
+ return html+"</div>";  
+}  
+function renderBoard(){  
+ const aDigits=digitsFromRight(A);  
+ const bDigits=digitsFromRight(B);  
+ let html="";  
+  
+ let values=Array(width).fill(null);  
+ let classes=Array(width).fill("empty");  
+ for(let c=0;c<B.length;c++){  
+  const i=width-1-c;  
+  values[i]=bDigits[c];  
+  classes[i]="factor-cell";  
+ }  
+ const activeB=phase==="product"?width-1-col:-1;  
+ if(activeB>=0)classes[activeB]="factor-cell factor-active";  
+ html+=makeRow(values,classes);  
+  
+ const signIndex=Math.max(0,width-A.length-1);  
+ html+=`<div class="sign-row" style="--cols:${width}">  
+  <span style="grid-column:${signIndex+1}">×</span>  
+ </div>`;  
+  
+ values=Array(width).fill(null);  
+ classes=Array(width).fill("empty");  
+ for(let c=0;c<A.length;c++){  
+  const i=width-1-c;  
+  values[i]=aDigits[c];  
+  classes[i]="factor-cell";  
+ }  
+ const activeA=phase==="product"?width-1-row:-1;  
+ if(activeA>=0)classes[activeA]="factor-cell lower-active";  
+ html+=makeRow(values,classes);  
+  
+ html+=`<div class="line-row" style="--cols:${width}"></div>`;  
+  
+ for(let r=0;r<A.length;r++){  
+  values=Array(width).fill(null);  
+  classes=Array(width).fill("empty");  
+  for(let c=0;c<width;c++){  
+   values[c]=partialRows[r][width-1-c];  
+   if(values[c]!==null){  
+    const actualColumn=width-1-c;  
+    classes[c]=(actualColumn<r&&values[c]===0)?"zero-shift":"partial-cell";  
+   }  
+  }  
+  let activeIndex=-1,carryValue=null,click="";  
+  if(phase==="product"&&r===row&&!waitingForZeros){  
+   activeIndex=width-1-(row+col);  
+   classes[activeIndex]="active-cell";  
+   carryValue=carry>0?carry:null;  
+   click='onclick="openProductQuestion()"';  
+  }  
+  html+=makeRow(values,classes,activeIndex,carryValue,click);  
+ }  
+  
+ if(phase==="sum"||phase==="done"){  
+  html+=`<div class="line-row" style="--cols:${width}"></div>`;  
+  values=Array(width).fill(null);  
+  classes=Array(width).fill("final-cell");  
+  for(let c=0;c<width;c++)values[c]=finalDigits[width-1-c];  
+  let sumActive=-1,sumCarryValue=null,sumClick="";  
+  if(phase==="sum"){  
+   sumActive=width-1-sumColumn;  
+   classes[sumActive]="sum-active";  
+   sumCarryValue=sumCarry>0?sumCarry:null;  
+   sumClick='onclick="openSumQuestion()"';  
+  }  
+  html+=makeRow(values,classes,sumActive,sumCarryValue,sumClick);  
+ }  
+ $("board").innerHTML=html;  
+}  
+function showCurrentStep(){  
+ if(phase==="product"){  
+  $("stepText").textContent="ضرب رقم "+fa(row+1)+" عامل اول از سمت راست";  
+  $("instruction").textContent="رقم قرمز عامل دوم را در رقم زرد عامل اول ضرب کن. برای دیدن سؤال، خانه فعال را لمس کن.";  
+ }else if(phase==="sum"){  
+  $("stepText").textContent="جمع حاصل‌های جزئی";  
+  $("instruction").textContent="حالا حاصل‌های جزئی کامل شده‌اند. رقم‌های این ستون را جمع کن و خانه بنفش را لمس کن.";  
+ }else if(phase==="done"){  
+  $("stepText").textContent="پایان تمرین";  
+  $("instruction").textContent="ضرب با موفقیت کامل شد.";  
+ }  
+ updateMulProgress();  
+ renderBoard();  
+ scrollActiveIntoView();  
+}  
+function animateShiftZeros(){  
+ const token=exerciseToken;  
+ waitingForZeros=true;  
+ for(let c=0;c<row;c++)partialRows[row][c]=0;  
+ renderBoard();  
+ const board=$("board");  
+ const partialStart=4;  
+ const rowElement=board.children[partialStart+row];  
+ if(rowElement){  
+  for(let c=0;c<row;c++){  
+   const visualIndex=width-1-c;  
+   const cell=rowElement.children[visualIndex];  
+   if(cell){  
+    cell.classList.add("zero-enter");  
+    cell.style.animationDelay=(c*180)+"ms";  
+   }  
+  }  
+ }  
+ const pauseTime=950+Math.max(0,row-1)*180+500;  
+ setTimeout(()=>{  
+  if(token!==exerciseToken)return;  
+  waitingForZeros=false;busy=false;  
+  showCurrentStep();  
+ },pauseTime);  
+}  
+function openProductQuestion(){  
+ if(!started||phase!=="product"||questionOpen||busy||waitingForZeros)return;  
+ const a=digitsFromRight(A)[row];  
+ const b=digitsFromRight(B)[col];  
+ expected=a*b+carry;  
+ currentQuestionType="product";  
+ $("modalTitle").textContent="مرحله ضرب";  
+ let expression=fa(b)+" × "+fa(a);  
+ if(carry>0){  
+  expression+=" + "+`<span class="carry-expression">${fa(carry)}</span>`;  
+ }  
+ $("questionText").innerHTML=expression+" = ؟";  
+ $("questionHint").textContent=carry>0?"حاصل ضرب را با ذخیره بنفش جمع کن.":"حاصل ضرب را وارد کن.";  
+ openModal();  
+}  
+function openSumQuestion(){  
+ if(!started||phase!=="sum"||questionOpen||busy)return;  
+ let total=sumCarry;  
+ const parts=[];  
+ for(let r=0;r<A.length;r++){  
+  const v=Number(partialRows[r][sumColumn]||0);  
+  total+=v;  
+  parts.push(fa(v));  
+ }  
+ if(sumCarry>0)parts.push(`<span class="carry-expression">${fa(sumCarry)}</span>`);  
+ expected=total;  
+ currentQuestionType="sum";  
+ $("modalTitle").textContent="جمع این ستون";  
+ $("questionText").innerHTML=parts.join(" + ")+" = ؟";  
+ $("questionHint").textContent=sumCarry>0?"ذخیره بنفش را هم در جمع این ستون حساب کن.":"مجموع رقم‌های این ستون را وارد کن.";  
+ openModal();  
+}  
+function checkMulAnswer(){  
+ if(!questionOpen||busy||divQuestionOpen)return;  
+ const raw=$("answerInput").value.trim();  
+ if(raw==="")return;  
+ const value=Number(faToEn(raw));  
+ if(!Number.isFinite(value))return;  
+ if(value!==expected){  
+  mulMistakes++;  
+  $("feedback").textContent="پاسخ درست نیست؛ دوباره تلاش کن.";  
+  $("answerInput").value="";  
+  return;  
+ }  
+ closeModal();  
+ busy=true;  
+ if(currentQuestionType==="product")writeProductDigit();  
+ else writeSumDigit();  
+}  
+function writeProductDigit(){  
+ const position=row+col;  
+ partialRows[row][position]=expected%10;  
+ carry=Math.floor(expected/10);  
+ mulStepsDone++;  
+ mulCorrectCount++;  
+ renderBoard();  
+ $("instruction").textContent="آفرین! رقم درست در خانه خودش قرار گرفت.";  
+ const token=exerciseToken;  
+ setTimeout(()=>{  
+  if(token!==exerciseToken)return;  
+  col++;  
+  if(col>=B.length){  
+   if(carry>0&&row+B.length<width){  
+    partialRows[row][row+B.length]=carry;  
+   }  
+   carry=0;row++;col=0;  
+   if(row>=A.length){  
+    phase="sum";sumColumn=0;sumCarry=0;busy=false;  
+    showCurrentStep();  
+    return;  
+   }  
+   animateShiftZeros();  
+   return;  
+  }  
+  busy=false;  
+  showCurrentStep();  
+ },950);  
+}  
+function writeSumDigit(){  
+ finalDigits[sumColumn]=expected%10;  
+ sumCarry=Math.floor(expected/10);  
+ mulStepsDone++;  
+ mulCorrectCount++;  
+ renderBoard();  
+ $("instruction").textContent="آفرین! حاصل جمع این ستون ثبت شد.";  
+ const token=exerciseToken;  
+ setTimeout(()=>{  
+  if(token!==exerciseToken)return;  
+  sumColumn++;  
+  if(sumColumn>=width){  
+   finishExercise();  
+   return;  
+  }  
+  busy=false;  
+  showCurrentStep();  
+ },950);  
+}  
+  
+/* ثبت نتیجه */  
+async function sendResultToSheet(data,statusEl){  
+ statusEl.textContent="در حال ارسال نتیجه به شیت...";  
+ try{  
+  const resp=await fetch(GOOGLE_SCRIPT_URL,{  
+   method:"POST",  
+   headers:{"Content-Type":"text/plain;charset=utf-8"},  
+   body:JSON.stringify(data)  
+  });  
+  const text=await resp.text();  
+  let parsed=null;  
+  try{parsed=JSON.parse(text);}catch(e){}  
+  if(resp.ok && parsed && parsed.status==="success"){  
+   statusEl.textContent="نتیجه با موفقیت در شیت ثبت شد.";  
+  }else if(parsed && parsed.message){  
+   statusEl.textContent="پاسخ شیت: "+parsed.message;  
+  }else{  
+   statusEl.textContent="ارسال انجام شد اما پاسخ قطعی از شیت دریافت نشد. لطفاً شیت را بررسی کن.";  
+  }  
+ }catch(error){  
+  statusEl.textContent="ارسال نتیجه با خطا مواجه شد. اتصال اینترنت یا تنظیمات Apps Script را بررسی کن.";  
+  console.error("Google Sheets error:",error);  
+ }  
+}  
+  
+function saveExerciseResult(){  
+ if(mulSaveAttempted)return;  
+ mulSaveAttempted=true;  
+ const duration=Math.max(1,Math.round((Date.now()-exerciseStartTime)/1000));  
+ const target=mulTargetTime(mulTotalQuestions);  
+ const score=calcScore(mulCorrectCount,mulTotalQuestions,target,duration);  
+ const weighted=calcWeightedScore(score,mulDifficulty);  
+ $("mulScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));  
+ const data={  
+  name:studentName,  
+  lesson:"ضرب",  
+  total:mulTotalQuestions,  
+  correct:mulCorrectCount,  
+  errors:mulMistakes,  
+  duration:duration,  
+  target:target,  
+  score:score,  
+  difficulty:mulDifficulty,  
+  weightedScore:weighted  
+ };  
+ sendResultToSheet(data,$("saveStatus"));  
+}  
+function finishExercise(){  
+ phase="done";busy=false;  
+ const result=String(BigInt(A)*BigInt(B));  
+ const resultDigits=digitsFromRight(result);  
+ for(let i=0;i<width;i++)finalDigits[i]=resultDigits[i]??0;  
+ renderBoard();  
+ updateMulProgress();  
+ $("stepText").textContent="تمرین کامل شد";  
+ $("instruction").textContent="تمام ستون‌ها را با موفقیت جمع کردی.";  
+ $("resultNumber").textContent=fa(result);  
+ $("resultMessage").textContent=mulMistakes===0?"بدون اشتباه حل کردی.":"تعداد پاسخ‌های نادرست: "+fa(mulMistakes);  
+ $("resultCard").style.display="block";  
+ saveExerciseResult();  
+ $("resultCard").scrollIntoView({behavior:"smooth",block:"center"});  
+}  
+  
+/* =========================================================  
+   بخش تقسیم چکشی  
+   ========================================================= */  
+function startDivisionExercise(){  
+ if(!getStudentName())return;  
+ abortAllMulTimers();  
+ generateDivisionNumbers();  
+ beginDivision();  
+}  
+function restartDivision(){  
+ if(!divDividend||!divDivisor){startDivisionExercise();return}  
+ beginDivision();  
+}  
+function newDivisionExercise(){  
+ if(!getStudentName())return;  
+ abortAllMulTimers();  
+ generateDivisionNumbers();  
+ beginDivision();  
+}  
+function generateDivisionNumbers(){  
+ const dividendDigits=3+Math.floor(Math.random()*5);  
+ const divisorDigits=1+Math.floor(Math.random()*3);  
+ const minD=10**(dividendDigits-1), maxD=10**dividendDigits-1;  
+ const minV=10**(divisorDigits-1), maxV=10**divisorDigits-1;  
+ let divisor=Math.floor(Math.random()*(maxV-minV+1))+minV;  
+ let dividend=Math.floor(Math.random()*(maxD-minD+1))+minD;  
+ if(dividend<divisor) dividend=divisor+Math.floor(Math.random()*90)+1;  
+ if(String(dividend).length>7) dividend=9999999;  
+ if(String(divisor).length>3) divisor=999;  
+ divDividend=String(dividend);  
+ divDivisor=String(divisor);  
+}  
+function updateDivProgress(){  
+ const answered=divCorrectCount+divMistakes;  
+ const total=Math.max(1,divTotalQuestions);  
+ const p=Math.min(100,Math.round((answered/total)*100));  
+ $("divProgress").style.width=p+"%";  
+ $("divPercentText").textContent=fa(p)+"٪";  
+}  
+function safeSleep(ms,token){  
+ return new Promise((resolve,reject)=>{  
+  let settled=false;  
+  const finish=()=>{if(settled)return;settled=true;unregister();};  
+  const t=setTimeout(()=>{  
+   if(settled)return;  
+   if(token!==divRunToken){finish();reject(new Error("ABORT"));}  
+   else{finish();resolve();}  
+  },ms);  
+  const cleanup=()=>{  
+   if(settled)return;  
+   clearTimeout(t);  
+   finish();  
+   reject(new Error("ABORT"));  
+  };  
+  const unregister=registerDivCleanup(cleanup);  
+ });  
+}  
+async function showDivNote(html,duration,token){  
+ const pop=$("divPopup");  
+ pop.innerHTML=html;  
+ pop.classList.add("show");  
+ await safeSleep(duration,token);  
+ pop.classList.remove("show");  
+ await safeSleep(180,token);  
+}  
+function askDivAutoInput(questionHtml,validator,token){  
+ return new Promise((resolve,reject)=>{  
+  const pop=$("divPopup");  
+  pop.innerHTML=`  
+   <div>${questionHtml}</div>  
+   <div style="margin-top:8px;display:flex;justify-content:center">  
+    <input id="divAutoInp" type="number" inputmode="numeric"  
+      style="width:95px;height:42px;border-radius:10px;border:2px solid #60a5fa;text-align:center;font-size:21px;font-family:Tahoma;color:#0f172a;outline:none" />  
+   </div>  
+   <div id="divAutoErr" style="color:#fca5a5;font-size:12px;min-height:16px;margin-top:4px"></div>  
+  `;  
+  pop.classList.add("show");  
+  const inp=$("divAutoInp");  
+  const err=$("divAutoErr");  
+  inp.focus();  
+  let timer=null;  
+  const abortInt=setInterval(()=>{  
+   if(token!==divRunToken){  
+    clearInterval(abortInt);  
+    clearTimeout(timer);  
+    pop.classList.remove("show");  
+    reject(new Error("ABORT"));  
+   }  
+  },180);  
+  const attempt=()=>{  
+   const raw=inp.value.trim();  
+   if(raw==="")return;  
+   const val=Number(faToEn(raw));  
+   if(!Number.isFinite(val))return;  
+   const res=validator(val);  
+   if(res.ok){  
+    clearInterval(abortInt);  
+    clearTimeout(timer);  
+    inp.blur();  
+    try{document.activeElement && document.activeElement.blur();}catch(e){}  
+    pop.classList.remove("show");  
+    resolve(val);  
+   }else{  
+    divMistakes++;  
+    updateDivProgress();  
+    err.textContent=res.message;  
+    inp.value="";  
+    inp.focus();  
+   }  
+  };  
+  inp.addEventListener("input",()=>{  
+   clearTimeout(timer);  
+   err.textContent="";  
+   if(inp.value.trim()==="")return;  
+   timer=setTimeout(attempt,1100);  
+  });  
+  inp.addEventListener("keydown",e=>{  
+   if(e.key==="Enter"){  
+    e.preventDefault();  
+    clearTimeout(timer);  
+    attempt();  
+   }  
+  });  
+ });  
+}  
+function waitForCellClick(targetId,token){  
+ return new Promise((resolve,reject)=>{  
+  let checkInt=null;  
+  let boundEl=null;  
+  let settled=false;  
+  const finish=(ok)=>{  
+   if(settled)return;  
+   settled=true;  
+   clearInterval(abortInt);  
+   if(checkInt)clearInterval(checkInt);  
+   if(boundEl){boundEl.onclick=null;boundEl.ontouchstart=null;}  
+   divCleanupSet.delete(cleanup);  
+   if(ok)resolve();  
+  };  
+  const abortInt=setInterval(()=>{  
+   if(token!==divRunToken){  
+    finish(false);  
+    reject(new Error("ABORT"));  
+   }  
+  },180);  
+  const cleanup=()=>{  
+   finish(false);  
+   reject(new Error("ABORT"));  
+  };  
+  registerDivCleanup(cleanup);  
+  const clickHandler=()=>{finish(true);};  
+  const tryBind=()=>{  
+   if(settled)return;  
+   if(token!==divRunToken){finish(false);reject(new Error("ABORT"));return;}  
+   const el=$(targetId);  
+   if(el){  
+    boundEl=el;  
+    el.style.pointerEvents="auto";  
+    el.onclick=clickHandler;  
+    el.ontouchstart=(e)=>{e.preventDefault();clickHandler();};  
+   }else{  
+    checkInt=setTimeout(tryBind,60);  
+   }  
+  };  
+  tryBind();  
+ });  
+}  
+function openSharedModalForDiv(title,questionHtml,hintHtml,expectedVal,token){  
+ return new Promise((resolve,reject)=>{  
+  $("modalTitle").textContent=title;  
+  $("questionText").innerHTML=questionHtml;  
+  $("questionHint").textContent=hintHtml;  
+  $("feedback").textContent="";  
+  $("answerInput").value="";  
+  $("modalBackdrop").classList.add("show");  
+  divQuestionOpen=true;  
+  divExpected=expectedVal;  
+  divModalResolver=resolve;  
+  divTotalQuestions++;  
+  updateDivProgress();  
+  setTimeout(()=>$("answerInput").focus(),320);  
+  const abortInt=setInterval(()=>{  
+   if(token!==divRunToken){  
+    clearInterval(abortInt);  
+    clearTimeout(answerTimer);  
+    divQuestionOpen=false;  
+    $("modalBackdrop").classList.remove("show");  
+    reject(new Error("ABORT"));  
+   }  
+  },200);  
+  divActiveAbortInt=abortInt;  
+ });  
+}  
+function checkDivModalAnswer(){  
+ if(!divQuestionOpen)return;  
+ const raw=$("answerInput").value.trim();  
+ if(raw==="")return;  
+ const val=Number(faToEn(raw));  
+ if(!Number.isFinite(val))return;  
+ if(val!==divExpected){  
+  divMistakes++;  
+  updateDivProgress();  
+  $("feedback").textContent="پاسخ درست نیست؛ دوباره تلاش کن.";  
+  $("answerInput").value="";  
+  return;  
+ }  
+ clearInterval(divActiveAbortInt);  
+ clearTimeout(answerTimer);  
+ divQuestionOpen=false;  
+ $("answerInput").blur();  
+ $("modalBackdrop").classList.remove("show");  
+ divCorrectCount++;  
+ updateDivProgress();  
+ const r=divModalResolver;  
+ divModalResolver=null;  
+ if(r)r(val);  
+}  
+  
+/* هندسه و رندر کانواس تقسیم */  
+function computeCanvasGeometry(){  
+ const n=divDividend.length;  
+ const m=divDivisor.length;  
+ const dividendWidth=n*cellW+(n-1)*cellGap;  
+ const divisorWidth=m*cellW+(m-1)*cellGap;  
+ const leftPad=22;  
+ const rightPad=30;  
+ bracketX=leftPad+dividendWidth+14;  
+ canvasW=Math.max(660,bracketX+20+divisorWidth+rightPad);  
+}  
+function addDivCell(x,y,text,opts={}){  
+ const canvas=$("chakshiCanvas");  
+ const el=document.createElement("div");  
+ el.className="div-cell dyn "+(opts.cls||"");  
+ if(opts.id)el.id=opts.id;  
+ if(opts.borderColor)el.style.borderColor=opts.borderColor;  
+ el.style.left=x+"px";  
+ el.style.top=y+"px";  
+ el.textContent=text!==null&&text!==undefined?fa(text):"";  
+ if(opts.sticker){  
+  const st=document.createElement("span");  
+  st.className="carry-sticker";  
+  st.textContent=fa(opts.sticker);  
+  el.appendChild(st);  
+ }  
+ canvas.appendChild(el);  
+ return el;  
+}  
+function ensureCanvasHeight(yBottom){  
+ const canvas=$("chakshiCanvas");  
+ const need=Math.max(500,yBottom+24);  
+ if(need>parseFloat(canvas.style.height||0)){  
+  canvas.style.height=need+"px";  
+  const bracketV=canvas.querySelector(".chakshi-bracket-v");  
+  if(bracketV){  
+   const top=parseFloat(bracketV.style.top||44);  
+   bracketV.style.height=(need-top-14)+"px";  
+  }  
+  resizeDivisionBoardToFit();  
+ }  
+}  
+function resizeDivisionBoardToFit(focusTargetId=null,focusZone=null){  
+ const wrap=$("divisionBoardWrap");  
+ const scaler=$("chakshiScaler");  
+ const canvas=$("chakshiCanvas");  
+ if(!canvas)return;  
+ const availW=wrap.clientWidth-10;  
+ const cw=parseFloat(canvas.style.width||canvasW);  
+ const ch=canvas.offsetHeight||500;  
+ let scale=1;  
+ if(availW<cw){  
+  scale=Math.max(0.35,availW/cw);  
+ }else{  
+  scale=Math.min(1.15,availW/cw);  
+ }  
+ if(focusTargetId || focusZone==="top"){  
+  if(scale<1.08) scale=Math.min(1.12,scale*1.1);  
+ }else if(focusZone==="work"){  
+  if(scale>0.85) scale=Math.max(0.78,scale*0.88);  
+ }  
+ scaler.style.transform=`scale(${scale})`;  
+ wrap.style.height=(ch*scale+12)+"px";  
+  
+ if(focusTargetId){  
+  const tEl=$(focusTargetId);  
+  if(tEl) tEl.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});  
+ }else if(focusZone==="top"){  
+  const topRect=canvas.getBoundingClientRect();  
+  const scX=topRect.width/canvasW;  
+  const scY=topRect.height/ch;  
+  const zoneX=divLayout.divisorStartX*scX;  
+  const zoneY=divLayout.divisorY*scY;  
+  wrap.scrollTo({left:Math.max(0,zoneX-40),top:Math.max(0,zoneY-20),behavior:"smooth"});  
+ }else{  
+  const active=canvas.querySelector(".div-clickable,.div-clickable-purple");  
+  if(active) active.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});  
+ }  
+}  
+window.addEventListener("resize",()=>{  
+ if($("divisionCard").style.display!=="none"){  
+  resizeDivisionBoardToFit();  
+ }  
+});  
+function layoutDivisionBase(){  
+ const n=divDividend.length;  
+ const m=divDivisor.length;  
+ computeCanvasGeometry();  
+ const canvas=$("chakshiCanvas");  
+ canvas.querySelectorAll(".dyn").forEach(e=>e.remove());  
+ canvas.style.width=canvasW+"px";  
+ canvas.style.minHeight="500px";  
+ canvas.style.height="500px";  
+   
+ let bv=canvas.querySelector(".chakshi-bracket-v");  
+ if(!bv){bv=document.createElement("div");bv.className="chakshi-bracket-v";canvas.appendChild(bv);}  
+ let bh=canvas.querySelector(".chakshi-bracket-h");  
+ if(!bh){bh=document.createElement("div");bh.className="chakshi-bracket-h";canvas.appendChild(bh);}  
+   
+ const leftPad=22;  
+ const startX=leftPad;  
+ const topRowY=54;  
+ const divisorStartX=bracketX+18;  
+ const divisorY=topRowY;  
+ const cellH=48;  
+ const bracketH_Y = divisorY + cellH + 12;  
+ bv.style.left=bracketX+"px";  
+ bv.style.top=(divisorY-10)+"px";  
+ bv.style.height="460px";  
+ bh.style.left=bracketX+"px";  
+ bh.style.top=bracketH_Y+"px";  
+ bh.style.width=Math.max(180, canvasW - bracketX - 24)+"px";  
+   
+ const dividendEls=[];  
+ for(let i=0;i<n;i++){  
+  const x=startX+i*(cellW+cellGap);  
+  const el=addDivCell(x,topRowY,divDividend[i],{id:"dv-dividend-"+i,borderColor:"#64748b"});  
+  dividendEls.push(el);  
+ }  
+   
+ const divisorEls=[];  
+ for(let i=0;i<m;i++){  
+  const x=divisorStartX+i*(cellW+cellGap);  
+  const el=addDivCell(x,divisorY,divDivisor[i],{id:"dv-divisor-"+i,borderColor:"#f6b26b"});  
+  divisorEls.push(el);  
+ }  
+   
+ divLayout={  
+  bracketX,  
+  dividendStartX:startX,  
+  dividendY:topRowY,  
+  dividendEls,  
+  divisorStartX,  
+  divisorY,  
+  divisorEls,  
+  quotientStartX:divisorStartX,  
+  quotientY:bracketH_Y + 14,  
+  quotientCells:[]  
+ };  
+ resizeDivisionBoardToFit();  
+}  
+function appendQuotientCell(digit){  
+ const qIdx=divLayout.quotientCells.length;  
+ const x=divLayout.quotientStartX+qIdx*(cellW+cellGap);  
+ const el=addDivCell(x,divLayout.quotientY,digit,{  
+  id:"dv-quotient-"+qIdx,  
+  cls:"hl-green",  
+  borderColor:"#4ade80"  
+ });  
+ divLayout.quotientCells.push(el);  
+ return el;  
+}  
+function beginDivision(){  
+ abortAllDivTimers();  
+ clearTimeout(answerTimer);  
+ closeModal();  
+ divMistakes=0;  
+ divCorrectCount=0;  
+ divTotalQuestions=0;  
+ divStartTime=Date.now();  
+ divSaveAttempted=false;  
+ divDifficulty=divDividend.length + divDivisor.length;  
+  
+ $("startCard").style.display="none";  
+ $("rankingCard").style.display="none";  
+ $("workCard").style.display="none";  
+ $("boardCard").style.display="none";  
+ $("resultCard").style.display="none";  
+ $("divisionResultCard").style.display="none";  
+ $("divisionCard").style.display="block";  
+ $("divisionSaveStatus").textContent="";  
+ $("divisionScoreBadge").textContent="";  
+  
+ $("divStepText").textContent=`تقسیم ${fa(divDividend)} بر ${fa(divDivisor)}`;  
+ $("divPopup").classList.remove("show");  
+ updateDivProgress();  
+ layoutDivisionBase();  
+  
+ window.scrollTo({top:0,behavior:"smooth"});  
+ $("divisionBoardWrap").scrollTop=0;  
+ $("divisionBoardWrap").scrollLeft=0;  
+  
+ const token=divRunToken;  
+ runDivisionFlow(divDividend,divDivisor,token).catch(e=>{  
+  if(e.message!=="ABORT")console.error(e);  
+ });  
+}  
+  
+function resetWorkingRow(workRowEls,workingStr){  
+ if(!workRowEls||!workingStr)return;  
+ for(let i=0;i<workingStr.length;i++){  
+  const el=workRowEls[i];  
+  if(!el)continue;  
+  el.textContent=fa(workingStr[i]);  
+  el.classList.remove("borrow-old","borrow-new","two-digit");  
+ }  
+}  
+  
+async function runDivisionFlow(dividendStr,divisorStr,token){  
+ const n=dividendStr.length;  
+ const m=divisorStr.length;  
+ const divisor=Number(divisorStr);  
+  
+ await safeSleep(750,token);  
+ await showDivNote(  
+  `چون مقسوم‌علیه ${fa(m)} رقم است، پس ما هم ${fa(m)} رقم از سمت چپ مقسوم جدا می‌کنیم.`,  
+  1500,token);  
+  
+ for(let i=0;i<m;i++) divLayout.dividendEls[i].classList.add("hl-blue");  
+ await safeSleep(1200,token);  
+  
+ let activeLen=m;  
+ let prefixStr=dividendStr.slice(0,activeLen);  
+ let prefixNum=Number(prefixStr);  
+  
+ if(prefixNum<divisor){  
+  await showDivNote(  
+   `چون در ${fa(prefixStr)} نمی‌توانیم دسته‌ی ${fa(divisor)}تایی درست کنیم، پس یک رقم دیگر هم جدا می‌کنیم.`,  
+   1600,token);  
+  divLayout.dividendEls[m].classList.add("hl-blue");  
+  await safeSleep(1100,token);  
+  activeLen=m+1;  
+  prefixStr=dividendStr.slice(0,activeLen);  
+  prefixNum=Number(prefixStr);  
+ }  
+  
+ const workBaseX=divLayout.dividendStartX;  
+ let processedIdx=activeLen-1;  
+ let currentWorkingStr=prefixStr;  
+ let currentWorkingNum=prefixNum;  
+  
+ let firstStep=true;  
+ let workRowEls=divLayout.dividendEls.slice(0,activeLen);  
+ let workY=126;  
+ let subResEls=[];  
+  
+ while(true){  
+  if(token!==divRunToken)throw new Error("ABORT");  
+  
+  const tempQEl=addDivCell(  
+   divLayout.quotientStartX+divLayout.quotientCells.length*(cellW+cellGap),  
+   divLayout.quotientY,  
+   "",  
+   {cls:"div-clickable",id:"dv-click-start"}  
+  );  
+  resizeDivisionBoardToFit("dv-click-start","top");  
+  
+  $("divStepText").textContent="روی خانه چشمک‌زن خارج قسمت کلیک کن";  
+  await waitForCellClick("dv-click-start",token);  
+  tempQEl.remove();  
+  
+  let qDigit=await askDivAutoInput(  
+   `در ${fa(currentWorkingNum)} چند بسته‌ی ${fa(divisor)}تایی می‌توان ساخت؟`,  
+   val=>{  
+    if(!Number.isInteger(val)||val<0) return {ok:false,message:"عدد باید صحیح و نامنفی باشد."};  
+    if(val>9) return {ok:false,message:"فقط یک رقم می‌تواند در خارج قسمت قرار بگیرد."};  
+    if(val===0 && currentWorkingNum>=divisor)  
+      return {ok:false,message:`چون ${fa(currentWorkingNum)} از ${fa(divisor)} کمتر نیست، صفر نمی‌تواند در خارج قسمت باشد.`};  
+    return {ok:true};  
+   },token);  
+  
+  divTotalQuestions++;  
+  const correctQ=Math.floor(currentWorkingNum/divisor);  
+  if(qDigit===correctQ) divCorrectCount++;  
+  updateDivProgress();  
+  
+  const qEl=appendQuotientCell(qDigit);  
+  await safeSleep(650,token);  
+  
+  if(qDigit===0){  
+   await showDivNote(  
+    `چون جواب ضرب‌های صفر تأثیری در جواب ندارند، ضرب و تفریق انجام نمی‌دهیم و رقم جدیدی به باقی‌مانده اضافه می‌کنیم.`,  
+    1600,token);  
+  
+   if(processedIdx+1<n){  
+    processedIdx++;  
+    subResEls.forEach(e=>e.remove());  
+    subResEls=[];  
+    if(!firstStep){  
+     workRowEls.forEach(e=>e.remove());  
+    }  
+    await animateBringDownDiv(dividendStr,processedIdx,workBaseX,workY-50,token);  
+    currentWorkingStr+=dividendStr[processedIdx];  
+    currentWorkingNum=Number(currentWorkingStr);  
+    const len=currentWorkingStr.length;  
+    const startCol=processedIdx-len+1;  
+    workRowEls=[];  
+    for(let i=0;i<len;i++){  
+     const col=startCol+i;  
+     const x=workBaseX+col*(cellW+cellGap);  
+     const el=addDivCell(x,workY,currentWorkingStr[i],{cls:"hl-purple-border"});  
+     workRowEls.push(el);  
+    }  
+    firstStep=false;  
+    workY+=64;  
+    ensureCanvasHeight(workY+50);  
+    continue;  
+   }else{  
+    await finishDivision(dividendStr,divisorStr,getQuotientStr(),currentWorkingNum,token);  
+    return;  
+   }  
+  }  
+  
+  const prodY=workY;  
+  const multRes=await runMultiplicationExact(  
+   divisorStr,qDigit,currentWorkingStr,processedIdx,workBaseX,prodY,qEl,token);  
+  const product=multRes.product;  
+  const prodStr=String(product);  
+  
+  if(product>currentWorkingNum || prodStr.length>currentWorkingStr.length){  
+   await showDivNote(  
+    `چون نمی‌توان از ${fa(currentWorkingNum)} ،${fa(product)} تا کم کرد پس عددی که در خارج قسمت انتخاب کردیم زیاد بوده است.`,  
+    3200,token);  
+   multRes.elList.forEach(e=>e.remove());  
+   qEl.remove();  
+   divLayout.quotientCells.pop();  
+   if(qDigit===correctQ) divCorrectCount--;  
+   divMistakes++;  
+   updateDivProgress();  
+   await safeSleep(650,token);  
+   continue;  
+  }  
+  
+  const diffStr=String(currentWorkingNum-product);  
+  const diffNum=Number(diffStr);  
+  
+  const subRes=await runSubtractionExact(  
+   currentWorkingStr,prodStr,diffStr,workRowEls,processedIdx,workBaseX,prodY,token);  
+  subResEls=subRes.elList;  
+  
+  if(diffNum>=divisor){  
+   await showDivNote(  
+    `چون جواب تفریق یعنی ${fa(diffNum)} از مقسوم‌علیه یعنی ${fa(divisor)} کمتر نیست، ${fa(qDigit)} در خارج قسمت کمتر از حد لازم است.`,  
+    3200,token);  
+   resetWorkingRow(workRowEls,currentWorkingStr);  
+   multRes.elList.forEach(e=>e.remove());  
+   subResEls.forEach(e=>e.remove());  
+   subResEls=[];  
+   qEl.remove();  
+   divLayout.quotientCells.pop();  
+   if(qDigit===correctQ) divCorrectCount--;  
+   divMistakes++;  
+   updateDivProgress();  
+   await safeSleep(650,token);  
+   continue;  
+  }  
+  
+  if(processedIdx+1<n){  
+   processedIdx++;  
+   const resY=prodY+68;  
+   await animateBringDownDiv(dividendStr,processedIdx,workBaseX,resY,token);  
+  
+   subResEls.forEach(e=>e.remove());  
+   subResEls=[];  
+  
+   currentWorkingStr=diffStr+dividendStr[processedIdx];  
+   currentWorkingNum=Number(currentWorkingStr);  
+  
+   const newWorkY=resY;  
+   const len=currentWorkingStr.length;  
+   const startCol=processedIdx-len+1;  
+   workRowEls=[];  
+   for(let i=0;i<len;i++){  
+    const col=startCol+i;  
+    const x=workBaseX+col*(cellW+cellGap);  
+    const el=addDivCell(x,newWorkY,currentWorkingStr[i],{cls:"hl-purple-border"});  
+    workRowEls.push(el);  
+   }  
+   ensureCanvasHeight(newWorkY+56);  
+   firstStep=false;  
+   workY=newWorkY+64;  
+   await safeSleep(800,token);  
+  }else{  
+   await finishDivision(dividendStr,divisorStr,getQuotientStr(),diffNum,token);  
+   return;  
+  }  
+ }  
+}  
+  
+function getQuotientStr(){  
+ const map={"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};  
+ return divLayout.quotientCells.map(e=>{  
+  const t=(e.textContent||"").trim().replace(/[^۰-۹0-9]/g,"");  
+  return map[t]??t;  
+ }).join("");  
+}  
+  
+async function runMultiplicationExact(divisorStr,qDigit,currentWorkingStr,processedIdx,workBaseX,prodY,qEl,token){  
+ const m=divisorStr.length;  
+ const len=currentWorkingStr.length;  
+ const startCol=processedIdx-len+1;  
+  
+ const exactProduct=qDigit*Number(divisorStr);  
+  
+ const elList=[];  
+ let carry=0;  
+ const animatedEls=[];  
+  
+ for(let j=m-1;j>=0;j--){  
+  if(token!==divRunToken)throw new Error("ABORT");  
+  divLayout.divisorEls[j].classList.add("mul-active-yellow");  
+  if(qEl) qEl.classList.add("mul-active-green");  
+  await safeSleep(500,token);  
+  
+  const dv=Number(divisorStr[j]);  
+  const correct=qDigit*dv+carry;  
+  let expr=`${fa(qDigit)} × ${fa(dv)}`;  
+  if(carry>0) expr+=` + <span class="carry-expression">${fa(carry)}</span>`;  
+  expr+=" = ؟";  
+  
+  await zoomToQuotientDivisor(qEl,divLayout.divisorEls[j],token);  
+  
+  const colFromRight=m-1-j;  
+  const targetCol=processedIdx-colFromRight;  
+  const targetX=workBaseX+targetCol*(cellW+cellGap);  
+  
+  const clickEl=addDivCell(targetX,prodY,"",{cls:"div-clickable",id:"dv-mul-click"});  
+  resizeDivisionBoardToFit("dv-mul-click");  
+  $("divStepText").textContent="روی خانه چشمک‌زن ضرب کلیک کن";  
+  await waitForCellClick("dv-mul-click",token);  
+  clickEl.remove();  
+  
+  await openSharedModalForDiv(  
+   "مرحله ضرب در تقسیم",  
+   expr,  
+   carry>0?"حاصل ضرب را با ذخیره بنفش جمع کن.":"حاصل ضرب را وارد کن.",  
+   correct,token);  
+  
+  divLayout.divisorEls[j].classList.remove("mul-active-yellow");  
+  
+  const ones=correct%10;  
+  const newCarry=Math.floor(correct/10);  
+  
+  const el=addDivCell(targetX,prodY,ones,{  
+   cls:"hl-yellow",  
+   sticker:newCarry>0?newCarry:null  
+  });  
+  elList.push(el);  
+  animatedEls.push(el);  
+  await safeSleep(700,token);  
+  
+  if(newCarry>0){  
+   animatedEls.slice(0,-1).forEach(e=>{  
+    const st=e.querySelector(".carry-sticker");  
+    if(st)st.remove();  
+   });  
+  }  
+  carry=newCarry;  
+ }  
+  
+ if(qEl) qEl.classList.remove("mul-active-green");  
+  
+ if(carry>0){  
+  const targetCol=processedIdx-m;  
+  const targetX=workBaseX+targetCol*(cellW+cellGap);  
+  const el=addDivCell(targetX,prodY,carry,{cls:"hl-yellow"});  
+  elList.push(el);  
+  await safeSleep(650,token);  
+ }  
+  
+ animatedEls.forEach(e=>{  
+  const st=e.querySelector(".carry-sticker");  
+  if(st)st.remove();  
+ });  
+  
+ const lineEl=document.createElement("div");  
+ lineEl.className="dyn div-sub-line";  
+ lineEl.style.left=(workBaseX+startCol*(cellW+cellGap)-4)+"px";  
+ lineEl.style.top=(prodY+54)+"px";  
+ lineEl.style.width=(len*(cellW+cellGap)+4)+"px";  
+ $("chakshiCanvas").appendChild(lineEl);  
+ elList.push(lineEl);  
+  
+ ensureCanvasHeight(prodY+66);  
+ await safeSleep(600,token);  
+  
+ return {product:exactProduct,prodStr:String(exactProduct),elList};  
+}  
+  
+async function zoomToQuotientDivisor(qEl,dvEl,token){  
+ const wrap=$("divisionBoardWrap");  
+ const scaler=$("chakshiScaler");  
+ const canvas=$("chakshiCanvas");  
+ if(!qEl||!dvEl||!wrap||!scaler)return;  
+  
+ const availW=wrap.clientWidth-10;  
+ const cw=parseFloat(canvas.style.width||canvasW);  
+ const baseScale = availW<cw ? Math.max(0.35,availW/cw) : Math.min(1.15,availW/cw);  
+  
+ scaler.style.transform=`scale(${Math.min(1.12,baseScale*1.15)})`;  
+ const canvasRect=canvas.getBoundingClientRect();  
+ const qRect=qEl.getBoundingClientRect();  
+ const dRect=dvEl.getBoundingClientRect();  
+ const midLeft=((qRect.left+dRect.left)/2)-canvasRect.left;  
+ const midTop=((qRect.top+dRect.top)/2)-canvasRect.top;  
+ wrap.scrollTo({  
+  left:Math.max(0,midLeft-80),  
+  top:Math.max(0,midTop-60),  
+  behavior:"smooth"  
+ });  
+  
+ await safeSleep(950,token);  
+  
+ scaler.style.transform=`scale(${baseScale})`;  
+ await safeSleep(300,token);  
+}  
+  
+
+function simulateBorrowSteps(workingStr, prodStr) {
+ const len = workingStr.length;
+ const top = workingStr.split("").map(Number);
+ const bot = prodStr.padStart(len, "0").split("").map(Number);
+ const steps = [];
+
+ for (let i = len - 1; i >= 0; i--) {
+  let topVal = top[i];
+  const botVal = bot[i];
+  const chain = [];
+
+  if (topVal < botVal) {
+   // پیدا کردن اولین رقم غیرصفر در سمت چپ
+   let k = i - 1;
+
+   while (k >= 0 && top[k] === 0) {
     k--;
    }
-   if(k>=0){
+
+   if (k >= 0) {
+    // ۱. ابتدا رقم اصلی یک واحد کم می‌شود
     top[k]--;
-    chain.push({idx:k,newVal:top[k]});
+    chain.push({
+     idx: k,
+     newVal: top[k]
+    });
+
+    // ۲. صفرهای بین رقم قرض‌دهنده و رقم فعلی
+    // ابتدا به ۱۰ تبدیل می‌شوند و سپس ۹ می‌شوند
+    for (let j = k + 1; j < i; j++) {
+     top[j] = 10;
+     chain.push({
+      idx: j,
+      newVal: 10
+     });
+
+     top[j] = 9;
+     chain.push({
+      idx: j,
+      newVal: 9
+     });
+    }
+
+    // ۳. رقم فعلی ۱۰ واحد قرض می‌گیرد
+    top[i] += 10;
+    chain.push({
+     idx: i,
+     newVal: top[i]
+    });
    }
-   top[i]+=10;
-   chain.push({idx:i,newVal:top[i]});
-   topVal=top[i];
+
+   topVal = top[i];
   }
-  const res=topVal-botVal;
-  steps.push({idx:i,topBefore:topVal,botVal,res,chain});
+
+  const res = topVal - botVal;
+
+  steps.push({
+   idx: i,
+   topBefore: topVal,
+   botVal: botVal,
+   res: res,
+   chain: chain
+  });
  }
+
  return steps;
 }
 
-async function runSubtractionExact(workingStr,prodStr,diffStr,workRowEls,processedIdx,workBaseX,prodY,token){
- const len=workingStr.length;
- const startCol=processedIdx-len+1;
- const resY=prodY+68;
+  
+async function runSubtractionExact(workingStr,prodStr,diffStr,workRowEls,processedIdx,workBaseX,prodY,token){  
+ const len=workingStr.length;  
+ const startCol=processedIdx-len+1;  
+ const resY=prodY+68;  
+  
+ const steps=simulateBorrowSteps(workingStr,prodStr);  
+ const resEls=[];  
+  
+ for(let s=0;s<steps.length;s++){  
+  if(token!==divRunToken)throw new Error("ABORT");  
+  const step=steps[s];  
+  const i=step.idx;  
+  const col=startCol+i;  
+  const cellX=workBaseX+col*(cellW+cellGap);  
+  
+  if(step.chain.length>0){  
+   const beforeVal = step.chain.some(c=>c.idx===i) ? step.topBefore - 10 : step.topBefore;  
+   await showDivNote(  
+    `چون نمی‌توان ${fa(beforeVal)} را منهای ${fa(step.botVal)} کرد باید قرض بگیریم.`,  
+    1500,token);  
+   for(const b of step.chain){  
+    const el=workRowEls[b.idx];  
+    if(!el)continue;  
+    el.classList.remove("borrow-old","borrow-new");
+void el.offsetWidth;
 
- const steps=simulateBorrowSteps(workingStr,prodStr);
- const resEls=[];
+el.classList.add("borrow-old");
+await safeSleep(650,token);
 
- for(let s=0;s<steps.length;s++){
-  if(token!==divRunToken)throw new Error("ABORT");
-  const step=steps[s];
-  const i=step.idx;
-  const col=startCol+i;
-  const cellX=workBaseX+col*(cellW+cellGap);
+el.textContent=fa(b.newVal);
+if(b.newVal>=10) el.classList.add("two-digit");
+else el.classList.remove("two-digit");
 
-  if(step.chain.length>0){
-   const beforeVal = step.chain.some(c=>c.idx===i) ? step.topBefore - 10 : step.topBefore;
-   await showDivNote(
-    `چون نمی‌توان ${fa(beforeVal)} را منهای ${fa(step.botVal)} کرد باید قرض بگیریم.`,
-    1500,token);
-   for(const b of step.chain){
-    const el=workRowEls[b.idx];
-    if(!el)continue;
-    el.classList.add("borrow-old");
-    await safeSleep(650,token);
-    el.textContent=fa(b.newVal);
-    if(b.newVal>=10) el.classList.add("two-digit");
-    el.classList.remove("borrow-old");
-    el.classList.add("borrow-new");
-    await safeSleep(650,token);
-   }
-  }
+el.classList.remove("borrow-old");
+void el.offsetWidth;
 
-  const clickEl=addDivCell(cellX,resY,"",{cls:"div-clickable-purple",id:"dv-sub-click"});
-  resizeDivisionBoardToFit("dv-sub-click");
-  $("divStepText").textContent="روی خانه چشمک‌زن تفریق کلیک کن";
-  await waitForCellClick("dv-sub-click",token);
-  clickEl.remove();
-
-  await openSharedModalForDiv(
-   "مرحله تفریق در تقسیم",
-   `${fa(step.topBefore)} − ${fa(step.botVal)} = ؟`,
-   "حاصل تفریق را وارد کن.",
-   step.res,token);
-
-  const rEl=addDivCell(cellX,resY,step.res,{cls:"hl-yellow"});
-  resEls.push(rEl);
-  await safeSleep(650,token);
- }
-
- ensureCanvasHeight(resY+56);
- return {elList:resEls};
-}
-
-async function animateBringDownDiv(dividendStr,origIdx,workBaseX,targetY,token){
- const wrap=$("divisionBoardWrap");
- const scaler=$("chakshiScaler");
- const canvas=$("chakshiCanvas");
- const srcEl=divLayout.dividendEls[origIdx];
- srcEl.classList.add("hl-yellow");
-
- let baseScale=1;
- let availW=wrap.clientWidth-10;
- const cw=parseFloat(canvas.style.width||canvasW);
- baseScale = availW<cw ? Math.max(0.35,availW/cw) : Math.min(1.15,availW/cw);
-
- scaler.style.transform=`scale(${Math.max(0.3,baseScale*0.72)})`;
- wrap.scrollTo({left:0,top:0,behavior:"smooth"});
- await safeSleep(800,token);
-
- const srcRect=srcEl.getBoundingClientRect();
- const clone=srcEl.cloneNode(true);
- clone.id="";
- clone.classList.add("anim-dup");
- clone.style.position="fixed";
- clone.style.left=srcRect.left+"px";
- clone.style.top=srcRect.top+"px";
- clone.style.width=srcRect.width+"px";
- clone.style.height=srcRect.height+"px";
- clone.style.background="#7e22ce";
- clone.style.color="#fff";
- clone.style.borderColor="#e9d5ff";
- clone.style.zIndex="80";
- document.body.appendChild(clone);
-
- const col=origIdx;
- const targetCanvasX=workBaseX+col*(cellW+cellGap);
- const canvasRect=canvas.getBoundingClientRect();
- const scaleX=canvasRect.width/canvasW;
- const canvasH=canvas.offsetHeight||500;
- const scaleY=canvasRect.height/canvasH;
- const targetLeft=canvasRect.left+targetCanvasX*scaleX;
- const targetTop=canvasRect.top+targetY*scaleY;
-
- await safeSleep(60,token);
- clone.style.left=targetLeft+"px";
- clone.style.top=targetTop+"px";
-
- const targetScrollTop=Math.max(0,targetY*scaleY-120);
- wrap.scrollTo({left:0,top:targetScrollTop,behavior:"smooth"});
-
- await safeSleep(2400,token);
- clone.remove();
-
- scaler.style.transform=`scale(${baseScale})`;
- await safeSleep(400,token);
-}
-
-async function finishDivision(dividendStr,divisorStr,quotientStr,remainder,token){
- $("divStepText").textContent="تقسیم کامل شد";
- await showDivNote(
-  `تقسیم تمام شد! خارج قسمت: ${fa(quotientStr)} و باقی‌مانده: ${fa(remainder)}`,
-  1600,token);
- $("divisionResultNumber").textContent=`${fa(dividendStr)} ÷ ${fa(divisorStr)} = ${fa(quotientStr)} باقی‌مانده ${fa(remainder)}`;
- $("divisionResultMessage").textContent=divMistakes===0
-  ?"بدون اشتباه حل کردی."
-  :"تعداد پاسخ‌های نادرست: "+fa(divMistakes);
- $("divisionResultCard").style.display="block";
- saveDivisionResult();
- $("divisionResultCard").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-function saveDivisionResult(){
- if(divSaveAttempted)return;
- divSaveAttempted=true;
- const duration=Math.max(1,Math.round((Date.now()-divStartTime)/1000));
- const target=divTargetTime(divTotalQuestions);
- const score=calcScore(divCorrectCount,divTotalQuestions,target,duration);
- const weighted=calcWeightedScore(score,divDifficulty);
- $("divisionScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));
- const data={
-  name:studentName,
-  lesson:"تقسیم",
-  total:divTotalQuestions,
-  correct:divCorrectCount,
-  errors:divMistakes,
-  duration:duration,
-  target:target,
-  score:score,
-  difficulty:divDifficulty,
-  weightedScore:weighted
- };
- sendResultToSheet(data,$("divisionSaveStatus"));
-}
-</script>
-</body>
-</html>
+el.classList.add("borrow-new");
+await safeSleep(650,token);
+   }  
+  }  
+  
+  const clickEl=addDivCell(cellX,resY,"",{cls:"div-clickable-purple",id:"dv-sub-click"});  
+  resizeDivisionBoardToFit("dv-sub-click");  
+  $("divStepText").textContent="روی خانه چشمک‌زن تفریق کلیک کن";  
+  await waitForCellClick("dv-sub-click",token);  
+  clickEl.remove();  
+  
+  await openSharedModalForDiv(  
+   "مرحله تفریق در تقسیم",  
+   `${fa(step.topBefore)} − ${fa(step.botVal)} = ؟`,  
+   "حاصل تفریق را وارد کن.",  
+   step.res,token);  
+  
+  const rEl=addDivCell(cellX,resY,step.res,{cls:"hl-yellow"});  
+  resEls.push(rEl);  
+  await safeSleep(650,token);  
+ }  
+  
+ ensureCanvasHeight(resY+56);  
+ return {elList:resEls};  
+}  
+  
+async function animateBringDownDiv(dividendStr,origIdx,workBaseX,targetY,token){  
+ const wrap=$("divisionBoardWrap");  
+ const scaler=$("chakshiScaler");  
+ const canvas=$("chakshiCanvas");  
+ const srcEl=divLayout.dividendEls[origIdx];  
+ srcEl.classList.add("hl-yellow");  
+  
+ let baseScale=1;  
+ let availW=wrap.clientWidth-10;  
+ const cw=parseFloat(canvas.style.width||canvasW);  
+ baseScale = availW<cw ? Math.max(0.35,availW/cw) : Math.min(1.15,availW/cw);  
+  
+ scaler.style.transform=`scale(${Math.max(0.3,baseScale*0.72)})`;  
+ wrap.scrollTo({left:0,top:0,behavior:"smooth"});  
+ await safeSleep(800,token);  
+  
+ const srcRect=srcEl.getBoundingClientRect();  
+ const clone=srcEl.cloneNode(true);  
+ clone.id="";  
+ clone.classList.add("anim-dup");  
+ clone.style.position="fixed";  
+ clone.style.left=srcRect.left+"px";  
+ clone.style.top=srcRect.top+"px";  
+ clone.style.width=srcRect.width+"px";  
+ clone.style.height=srcRect.height+"px";  
+ clone.style.background="#7e22ce";  
+ clone.style.color="#fff";  
+ clone.style.borderColor="#e9d5ff";  
+ clone.style.zIndex="80";  
+ document.body.appendChild(clone);  
+  
+ const col=origIdx;  
+ const targetCanvasX=workBaseX+col*(cellW+cellGap);  
+ const canvasRect=canvas.getBoundingClientRect();  
+ const scaleX=canvasRect.width/canvasW;  
+ const canvasH=canvas.offsetHeight||500;  
+ const scaleY=canvasRect.height/canvasH;  
+ const targetLeft=canvasRect.left+targetCanvasX*scaleX;  
+ const targetTop=canvasRect.top+targetY*scaleY;  
+  
+ await safeSleep(60,token);  
+ clone.style.left=targetLeft+"px";  
+ clone.style.top=targetTop+"px";  
+  
+ const targetScrollTop=Math.max(0,targetY*scaleY-120);  
+ wrap.scrollTo({left:0,top:targetScrollTop,behavior:"smooth"});  
+  
+ await safeSleep(2400,token);  
+ clone.remove();  
+  
+ scaler.style.transform=`scale(${baseScale})`;  
+ await safeSleep(400,token);  
+}  
+  
+async function finishDivision(dividendStr,divisorStr,quotientStr,remainder,token){  
+ $("divStepText").textContent="تقسیم کامل شد";  
+ await showDivNote(  
+  `تقسیم تمام شد! خارج قسمت: ${fa(quotientStr)} و باقی‌مانده: ${fa(remainder)}`,  
+  1600,token);  
+ $("divisionResultNumber").textContent=`${fa(dividendStr)} ÷ ${fa(divisorStr)} = ${fa(quotientStr)} باقی‌مانده ${fa(remainder)}`;  
+ $("divisionResultMessage").textContent=divMistakes===0  
+  ?"بدون اشتباه حل کردی."  
+  :"تعداد پاسخ‌های نادرست: "+fa(divMistakes);  
+ $("divisionResultCard").style.display="block";  
+ saveDivisionResult();  
+ $("divisionResultCard").scrollIntoView({behavior:"smooth",block:"center"});  
+}  
+  
+function saveDivisionResult(){  
+ if(divSaveAttempted)return;  
+ divSaveAttempted=true;  
+ const duration=Math.max(1,Math.round((Date.now()-divStartTime)/1000));  
+ const target=divTargetTime(divTotalQuestions);  
+ const score=calcScore(divCorrectCount,divTotalQuestions,target,duration);  
+ const weighted=calcWeightedScore(score,divDifficulty);  
+ $("divisionScoreBadge").textContent="امتیاز وزنی ثبت‌شده: "+fa(weighted.toFixed(1));  
+ const data={  
+  name:studentName,  
+  lesson:"تقسیم",  
+  total:divTotalQuestions,  
+  correct:divCorrectCount,  
+  errors:divMistakes,  
+  duration:duration,  
+  target:target,  
+  score:score,  
+  difficulty:divDifficulty,  
+  weightedScore:weighted  
+ };  
+ sendResultToSheet(data,$("divisionSaveStatus"));  
+}  
+</script>  </body>  
+</html> 

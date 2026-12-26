@@ -544,6 +544,9 @@ const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 const faToEn=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const digitsFromRight=s=>s.split("").reverse().map(Number);
 
+/* ====== ضریب دو برابر شدن زمان پاپ‌آپ‌ها ====== */
+const POPUP_SCALE = 1.5;
+
 /* پر کردن لیست دانش‌آموزان */
 (function initStudentSelect(){
  const arr=STUDENTS.slice().sort(()=>Math.random()-0.5);
@@ -761,7 +764,7 @@ $("answerInput").addEventListener("input",()=>{
  answerTimer=setTimeout(()=>{
   if(divQuestionOpen)checkDivModalAnswer();
   else checkMulAnswer();
- },1000);
+ },1000*POPUP_SCALE);
 });
 $("answerInput").addEventListener("keydown",e=>{
  if(e.key==="Enter"){
@@ -1170,13 +1173,14 @@ function updateDivProgress(){
 }
 function safeSleep(ms,token){
  return new Promise((resolve,reject)=>{
+  const scaledMs = ms * POPUP_SCALE;
   let settled=false;
   const finish=()=>{if(settled)return;settled=true;unregister();};
   const t=setTimeout(()=>{
    if(settled)return;
    if(token!==divRunToken){finish();reject(new Error("ABORT"));}
    else{finish();resolve();}
-  },ms);
+  },scaledMs);
   const cleanup=()=>{
    if(settled)return;
    clearTimeout(t);
@@ -1243,7 +1247,7 @@ function askDivAutoInput(questionHtml,validator,token){
    clearTimeout(timer);
    err.textContent="";
    if(inp.value.trim()==="")return;
-   timer=setTimeout(attempt,1100);
+   timer=setTimeout(attempt,1100*POPUP_SCALE);
   });
   inp.addEventListener("keydown",e=>{
    if(e.key==="Enter"){
